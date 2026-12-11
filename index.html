@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kanji N5 Flashcards — MLC Basic Kanji 320</title>
+<meta name="description" content="Offline flashcards for the 120 JLPT N5 kanji from Meguro Language Center's Basic Kanji 320 — readings, vocabulary, example sentences, stroke order and writing practice.">
+<meta name="theme-color" content="#f7f2e9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c73e2c'/%3E%3Ctext x='32' y='46' font-size='42' text-anchor='middle' fill='%23fffdf7' font-family='serif'%3E漢%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f7f2e9; --paper2:#fffdf7; --ink:#1f2a44; --ink-soft:#4a5872;
+    --accent:#c73e2c; --line:#ddd3bf; --correct:#1e7d4f; --correct-bg:#e3f2e9;
+    --later:#9a6a12; --later-bg:#fbf0d3; --shadow:0 18px 40px rgba(31,42,68,.16), 0 3px 10px rgba(31,42,68,.10);
+    --jp-serif:"Hiragino Mincho ProN","YuMincho","Yu Mincho","MS PMincho","Noto Serif JP","Noto Serif CJK JP",serif;
+    --jp-sans:"Hiragino Kaku Gothic ProN","YuGothic","Yu Gothic","MS Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(199,62,44,.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(31,42,68,.06), transparent 45%),
+      var(--paper);
+    color:var(--ink); font-family:var(--jp-sans); min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .wrap{width:100%; max-width:760px; display:flex; flex-direction:column; gap:16px;}
+  header.top{display:flex; align-items:baseline; justify-content:space-between; gap:12px;}
+  .brand{display:flex; align-items:baseline; gap:10px;}
+  .hanko{background:var(--accent); color:#fff; font-family:var(--jp-serif); font-weight:700;
+    width:34px;height:34px; display:flex; align-items:center; justify-content:center; border-radius:7px;
+    font-size:19px; transform:rotate(-3deg); box-shadow:0 2px 6px rgba(199,62,44,.4); flex:none;}
+  h1{font-size:19px; margin:0; letter-spacing:.02em;}
+  h1 small{display:block; font-size:11px; font-weight:500; color:var(--ink-soft); letter-spacing:.14em; text-transform:uppercase; margin-top:2px;}
+  .stats-mini{font-size:12.5px; color:var(--ink-soft); text-align:right; line-height:1.5; white-space:nowrap;}
+  .stats-mini b{color:var(--ink);}
+
+  .card-scene{perspective:1400px; height:min(58vh, 470px); min-height:340px;}
+  .flip{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .55s cubic-bezier(.3,.7,.3,1); cursor:pointer;}
+  .flip.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background:linear-gradient(160deg, var(--paper2), #f3ecdc);
+    border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow);
+    padding:22px 20px; overflow:hidden;
+  }
+  .face.back{transform:rotateY(180deg); overflow-y:auto;}
+  .face::before{content:""; position:absolute; inset:8px; border:1px solid rgba(31,42,68,.08); border-radius:12px; pointer-events:none;}
+  .front-center{height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+  .big-kanji{font-family:var(--jp-serif); font-size:clamp(110px, 34vw, 190px); line-height:1.05; font-weight:600; color:var(--ink);}
+
+  .back-top{display:flex; gap:14px; align-items:flex-start; margin-bottom:14px; position:relative; z-index:1;}
+  .back-top .readings{flex:1; margin-bottom:0; min-width:0;}
+  .back-kanji{flex:none; width:64px; height:64px; display:flex; align-items:center; justify-content:center;
+    font-family:var(--jp-serif); font-size:40px; font-weight:700; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:12px; box-shadow:0 2px 6px rgba(31,42,68,.12); transform:rotate(-2deg);}
+  @media (max-width:480px){ .back-kanji{width:52px; height:52px; font-size:32px;} }
+
+  .readings{display:flex; flex-direction:column; gap:10px; margin-bottom:14px; position:relative; z-index:1;}
+  .rrow{display:flex; gap:10px; align-items:baseline;}
+  .rlabel{flex:none; width:64px; font-size:11px; font-weight:700; letter-spacing:.1em; padding:3px 0; text-align:center;
+    border-radius:6px; color:#fff;}
+  .rlabel.kun{background:#2e5aa8;} .rlabel.on{background:#5b4a8a;}
+  .rvalues{font-family:var(--jp-serif); font-size:clamp(24px,6vw,32px); font-weight:600; line-height:1.25; word-break:break-word;}
+  .rvalues .starred::after{content:"★"; color:var(--later); font-size:.5em; vertical-align:super; margin-left:2px;}
+  .rnote{font-size:13px; color:var(--ink-soft); font-family:var(--jp-sans);}
+  .divider{height:1px; background:var(--line); margin:4px 0 12px; position:relative; z-index:1;}
+  .vocab{display:flex; flex-direction:column; gap:0; position:relative; z-index:1; padding-bottom:4px;}
+  .vrow{padding:10px 0;}
+  .vrow + .vrow{border-top:1px dashed var(--line);}
+  @media (min-width:640px){
+    .vrow{display:grid; grid-template-columns:minmax(0,42%) minmax(0,58%); column-gap:18px; align-items:start;}
+  }
+  .vhead{display:flex; flex-wrap:wrap; gap:4px 9px; align-items:baseline;}
+  .vword{font-family:var(--jp-serif); font-size:19px; font-weight:700;}
+  .vword .vstar{color:var(--later); font-size:12px; margin-right:3px;}
+  .vread{color:var(--ink-soft); font-family:var(--jp-serif); font-size:16px;}
+  .vgloss{color:var(--ink-soft); font-size:13px; font-style:italic;}
+  .vex{color:#33415e; font-family:var(--jp-serif); font-size:17px; line-height:1.75; margin-top:2px;}
+  @media (min-width:640px){ .vex{margin-top:0; border-left:1px solid rgba(221,211,191,.8); padding-left:18px;} }
+  @media (max-width:480px){ .vex{font-size:16px;} }
+  .vex ruby rt{font-size:.58em; color:var(--ink-soft);}
+
+  .toolbar{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .progress-wrap{flex:1;}
+  .progress-track{height:8px; background:#e8e0cc; border-radius:99px; overflow:hidden;}
+  .progress-fill{height:100%; background:linear-gradient(90deg,#2e9e63,var(--correct)); border-radius:99px; transition:width .4s ease;}
+  .progress-text{font-size:12.5px; color:var(--ink-soft); margin-top:5px;}
+  .progress-text b{color:var(--ink);}
+  button{font-family:inherit; cursor:pointer;}
+  .btn-stroke{
+    flex:none; background:var(--paper2); border:1px solid var(--line); color:var(--ink);
+    border-radius:99px; padding:9px 15px; font-size:13.5px; font-weight:600;
+    box-shadow:0 1px 3px rgba(31,42,68,.08);
+  }
+  .btn-stroke:active{transform:translateY(1px);}
+
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .btn-action{
+    border-radius:14px; padding:17px 10px; font-size:17px; font-weight:700; letter-spacing:.02em;
+    border:1.5px solid transparent; transition:opacity .2s, transform .08s; touch-action:manipulation;
+  }
+  .btn-action small{display:block; font-size:11px; font-weight:600; opacity:.75; margin-top:2px;}
+  .btn-later{background:var(--later-bg); color:var(--later); border-color:#e3cf9a;}
+  .btn-correct{background:var(--correct); color:#fff; box-shadow:0 6px 16px rgba(30,125,79,.35);}
+  .btn-action:active{transform:translateY(1.5px);}
+  .btn-action.disabled{opacity:.35; pointer-events:none;}
+
+  .panel{background:linear-gradient(160deg,var(--paper2),#f3ecdc); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); padding:26px 22px; position:relative;}
+  .panel::before{content:""; position:absolute; inset:8px; border:1px solid rgba(31,42,68,.08); border-radius:12px; pointer-events:none;}
+  .panel h2{margin:0 0 6px; font-size:20px; font-family:var(--jp-serif);}
+  .panel p{margin:0 0 14px; color:var(--ink-soft); font-size:14px; line-height:1.6;}
+  .big-btns{display:flex; flex-direction:column; gap:10px; position:relative; z-index:1;}
+  .btn-primary{background:var(--ink); color:#fff; border:none; border-radius:12px; padding:15px; font-size:16px; font-weight:700;}
+  .btn-primary:active{transform:translateY(1.5px);}
+  .btn-ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line); border-radius:12px; padding:13px; font-size:15px; font-weight:600;}
+  .btn-danger{background:transparent; color:var(--accent); border:none; font-size:13px; padding:8px; font-weight:600;}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px;
+    border-top:1px solid var(--line); font-size:14.5px; position:relative; z-index:1;}
+  .toggle-row small{display:block; color:var(--ink-soft); font-size:12px; margin-top:2px; line-height:1.45;}
+  .switch{position:relative; width:50px; height:28px; flex:none;}
+  .switch input{opacity:0; width:0; height:0;}
+  .slider{position:absolute; inset:0; background:#ddd3bf; border-radius:99px; transition:.25s; cursor:pointer;}
+  .slider::before{content:""; position:absolute; width:22px; height:22px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.25s; box-shadow:0 1px 4px rgba(0,0,0,.25);}
+  .switch input:checked + .slider{background:var(--correct);}
+  .switch input:checked + .slider::before{transform:translateX(22px);}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; position:relative; z-index:1;}
+  .stat-box{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center;}
+  .stat-box .num{font-family:var(--jp-serif); font-size:30px; font-weight:700;}
+  .stat-box .lab{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .weak-chips{display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 4px; position:relative; z-index:1;}
+  .chip{font-family:var(--jp-serif); font-size:17px; background:#fff; border:1px solid #e3cf9a; color:var(--later);
+    border-radius:9px; padding:3px 10px; font-weight:700;}
+  .section-lab{font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin-top:16px; position:relative; z-index:1;}
+  .hidden{display:none !important;}
+
+  .modal-backdrop{position:fixed; inset:0; background:rgba(31,42,68,.55); backdrop-filter:blur(3px);
+    display:flex; align-items:center; justify-content:center; z-index:50; padding:18px;}
+  .modal{background:var(--paper2); border-radius:18px; padding:22px; width:100%; max-width:380px; box-shadow:var(--shadow); text-align:center;}
+  .modal h3{margin:0 0 4px; font-size:16px;}
+  .modal .m-kanji{font-family:var(--jp-serif); font-size:22px; color:var(--ink-soft);}
+  .modal svg{width:min(72vw,300px); height:auto; margin:10px auto 4px; display:block;}
+  .modal-btns{display:flex; gap:10px; justify-content:center; margin-top:12px; flex-wrap:wrap;}
+  .modal-btns .btn-ghost,.modal-btns .btn-primary{padding:11px 18px; font-size:14px;}
+  footer.source{font-size:11.5px; color:var(--ink-soft); text-align:center; line-height:1.6; max-width:760px;}
+
+  /* writing practice */
+  .write-picker{display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:7px; position:relative; z-index:1; max-height:196px; overflow-y:auto; padding-right:2px;}
+  .wpick{font-family:var(--jp-serif); font-size:20px; font-weight:700; background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 0; color:var(--ink);}
+  .wpick:active{transform:translateY(1px); background:var(--paper);}
+  .write-title{font-family:var(--jp-serif); font-size:26px; font-weight:700; line-height:1.2;}
+  .write-title small{font-size:13px; color:var(--ink-soft); font-family:var(--jp-sans); font-weight:600;}
+  .mode-bar{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; background:#eee5cf; border-radius:12px; padding:5px;}
+  .mode-btn{border:none; background:transparent; border-radius:9px; padding:10px 2px; font-size:13.5px; font-weight:700; color:var(--ink-soft); touch-action:manipulation;}
+  .mode-btn.active{background:var(--paper2); color:var(--ink); box-shadow:0 1px 4px rgba(31,42,68,.18);}
+  .write-canvas-wrap{background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:10px; box-shadow:var(--shadow);}
+  .write-svg{width:100%; height:auto; display:block; touch-action:none; user-select:none; -webkit-user-select:none; cursor:crosshair;}
+  .write-status{min-height:22px; font-weight:600; color:var(--ink); font-size:14.5px; line-height:1.5;}
+  .write-status.bad{color:var(--accent);}
+  .write-status.good{color:var(--correct);}
+  .write-dots{display:flex; gap:6px; flex-wrap:wrap;}
+  .wdot{width:23px; height:23px; border-radius:50%; border:1.5px solid var(--line); background:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; color:var(--ink-soft);}
+  .wdot.done{background:var(--correct); border-color:var(--correct); color:#fff;}
+  .wdot.now{border-color:var(--accent); color:var(--accent);}
+  .write-tools{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+  .tool-btn{background:var(--paper2); border:1.5px solid var(--line); color:var(--ink); border-radius:99px; padding:9px 14px; font-size:13.5px; font-weight:700; touch-action:manipulation; user-select:none; -webkit-user-select:none;}
+  .tool-btn:active{transform:translateY(1px);}
+  .tool-btn.peek-on{background:var(--ink); color:#fff;}
+  .check-pill{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; background:var(--paper2); border:1.5px solid var(--line); border-radius:99px; padding:9px 12px; cursor:pointer;}
+  .write-done{background:var(--correct-bg); border:1px solid #bfe0cd; border-radius:14px; padding:16px; text-align:center; position:relative; z-index:1;}
+  .write-done .score{font-family:var(--jp-serif); font-size:22px; font-weight:700;}
+  .write-done p{margin:4px 0 0; color:var(--ink-soft); font-size:13.5px;}
+  footer.source a{color:var(--ink-soft);}
+  footer.source .ver{display:inline-block; padding:1px 8px; margin-right:2px; border:1px solid var(--line); border-radius:99px; font-size:10.5px; letter-spacing:.04em; color:var(--ink-soft); background:var(--paper2);}
+  @media (prefers-reduced-motion: reduce){ .flip{transition:none;} .progress-fill{transition:none;} }
+  :focus-visible{outline:3px solid rgba(199,62,44,.55); outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="hanko">漢</div>
+      <h1>MLC N5 Kanji<small>Basic Kanji 320 · Vol. 1–120</small></h1>
+    </div>
+    <div class="stats-mini" id="stats-mini"></div>
+  </header>
+
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="panel">
+      <h2>Read it. Flip it. Mark it.</h2>
+      <p>All 120 N5 kanji from the MLC book, shuffled. Read each kanji aloud, flip to check the reading,
+         then mark <b>Correct</b> — or <b>Later</b> and it will come back after a few cards and stay in your
+         weak pile for next time. ★ marks readings/vocab the book says are not necessary for N5.</p>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="num" id="stat-mastered">0</div><div class="lab">mastered (of 120)</div></div>
+        <div class="stat-box"><div class="num" id="stat-weak">0</div><div class="lab">in weak pile</div></div>
+      </div>
+      <div class="big-btns">
+        <button class="btn-primary" id="btn-start">▶ Start — all 120, shuffled</button>
+        <button class="btn-ghost hidden" id="btn-resume">↩ Resume saved session</button>
+        <button class="btn-ghost hidden" id="btn-review-weak">🔁 Review weak pile (<span id="weak-count">0</span>)</button>
+      </div>
+      <div class="toggle-row">
+        <div>Show example sentences<small>From the book — shown beside the vocab (PDF layout), with furigana.</small></div>
+        <label class="switch"><input type="checkbox" id="opt-examples" checked><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row" style="justify-content:flex-end;">
+        <button class="btn-danger" id="btn-reset">Reset all progress</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px;">
+      <h2>✎ Writing practice</h2>
+      <p>Watch the stroke order, then write each kanji with mouse or finger — Trace, Ghost and Memory modes.
+         Checking is forgiving: approximate strokes pass. Pick any kanji:</p>
+      <div class="write-picker" id="write-picker"></div>
+      <div class="big-btns" style="margin-top:14px;">
+        <button class="btn-ghost" id="btn-write-random">🎲 Random kanji</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDY -->
+  <section id="view-study" class="hidden">
+    <div class="toolbar">
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="progress-text" id="progress-text"></div>
+      </div>
+      <button class="btn-stroke" id="btn-stroke" aria-label="Show stroke order">✎ Stroke order</button>
+      <button class="btn-stroke" id="btn-quit" aria-label="Quit to home">⌂ Home</button>
+    </div>
+
+    <div class="card-scene">
+      <div class="flip" id="flip" role="button" tabindex="0" aria-label="Flashcard. Activate to flip.">
+        <div class="face front">
+          <div class="front-center">
+            <div class="big-kanji" id="front-kanji"></div>
+          </div>
+        </div>
+        <div class="face back" id="back-face">
+          <div class="back-top">
+            <div class="readings" id="back-readings"></div>
+            <div class="back-kanji" id="back-kanji" aria-hidden="true"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="vocab" id="back-vocab"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-action btn-later disabled" id="btn-later">🔁 Later<small>repeat soon · key <b>2</b></small></button>
+      <button class="btn-action btn-correct disabled" id="btn-correct">✓ Correct<small>I knew it · key <b>1</b></small></button>
+    </div>
+  </section>
+
+  <!-- WRITE -->
+  <section id="view-write" class="hidden">
+    <div class="toolbar">
+      <div>
+        <div class="write-title"><span id="write-kanji-char"></span> <small id="write-kanji-meta"></small></div>
+        <div class="progress-text" id="write-sub"></div>
+      </div>
+      <button class="btn-stroke" id="btn-write-home" aria-label="Back to home">⌂ Home</button>
+    </div>
+
+    <div class="mode-bar" id="write-modes" role="tablist" aria-label="Practice mode">
+      <button class="mode-btn" data-mode="watch" role="tab">Watch</button>
+      <button class="mode-btn" data-mode="trace" role="tab">Trace</button>
+      <button class="mode-btn" data-mode="ghost" role="tab">Ghost</button>
+      <button class="mode-btn" data-mode="memory" role="tab">Memory</button>
+    </div>
+
+    <div class="write-canvas-wrap">
+      <svg class="write-svg" id="write-svg" viewBox="0 0 109 109" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Draw the kanji here">
+        <g id="w-grid"></g>
+        <g id="w-model"></g>
+        <g id="w-user"></g>
+        <path id="w-current" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d=""/>
+        <g id="w-start"></g>
+        <g id="w-nums"></g>
+      </svg>
+    </div>
+
+    <div class="write-dots" id="write-dots"></div>
+    <div class="write-status" id="write-status"></div>
+
+    <div class="write-tools">
+      <button class="tool-btn" id="w-animate">▶ Watch again</button>
+      <button class="tool-btn" id="w-undo">↩ Undo stroke</button>
+      <button class="tool-btn" id="w-clear">Clear</button>
+      <button class="tool-btn hidden" id="w-peek">👁 Hold to peek</button>
+      <label class="check-pill"><input type="checkbox" id="w-opt-grid" checked> Grid</label>
+      <label class="check-pill"><input type="checkbox" id="w-opt-nums"> Numbers</label>
+      <button class="tool-btn" id="w-next">Next kanji ▶</button>
+    </div>
+
+    <div class="write-done hidden" id="write-done">
+      <div class="score" id="write-done-score"></div>
+      <p id="write-done-detail"></p>
+      <div class="modal-btns">
+        <button class="btn-primary" id="w-again">↺ Write again</button>
+        <button class="btn-ghost" id="w-next2">Next kanji ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section id="view-done" class="hidden">
+    <div class="panel">
+      <h2 id="done-title">Session complete 🎉</h2>
+      <p id="done-sub"></p>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="num" id="done-correct">0</div><div class="lab">mastered this session</div></div>
+        <div class="stat-box"><div class="num" id="done-weak">0</div><div class="lab">still learning</div></div>
+      </div>
+      <div class="section-lab hidden" id="done-weak-lab">Still learning — they’ll come back soon</div>
+      <div class="weak-chips" id="done-weak-chips"></div>
+      <div class="big-btns" style="margin-top:16px;">
+        <button class="btn-primary hidden" id="btn-again-weak">🔁 Review weak pile</button>
+        <button class="btn-ghost" id="btn-again-all">↺ New shuffled session (120)</button>
+        <button class="btn-ghost" id="btn-done-home">⌂ Home</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="source">
+    <span class="ver">v3.1</span> Works offline · Progress is saved in this browser only.<br>
+    Source: <i>Basic Kanji 320</i> — Meguro Language Center (N5 section, kanji #1–120).<br>
+    Stroke-order data: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> (CC BY-SA 3.0).
+  </footer>
+</div>
+
+<!-- STROKE ORDER MODAL -->
+<div class="modal-backdrop hidden" id="stroke-modal" role="dialog" aria-modal="true" aria-label="Stroke order">
+  <div class="modal">
+    <h3>Stroke order <span class="m-kanji" id="modal-kanji"></span></h3>
+    <div id="modal-svg"></div>
+    <div class="modal-btns">
+      <button class="btn-primary" id="modal-animate">▶ Animate</button>
+      <button class="btn-ghost" id="modal-practice">✎ Practice writing</button>
+      <button class="btn-ghost" id="modal-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const DATA = [{"n":1,"k":"人","kun":[{"t":"ひと","s":0}],"on":[{"t":"ジン","s":0},{"t":"ニン","s":0}],"vocab":[{"w":"人","r":"ひと","g":"person","ex":"ここは人が多いですね。","s":0},{"w":"カナダ人","r":"カナダじん","g":"Canadian","ex":"その人はカナダ人です。","s":0},{"w":"三人","r":"さんにん","g":"three people","ex":"こどもが<ruby>三<rt>さん</rt></ruby>人います。","s":0}]},{"n":2,"k":"日","kun":[{"t":"ひ","s":0},{"t":"か","s":0}],"on":[{"t":"ニチ","s":0}],"vocab":[{"w":"その日","r":"そのひ","g":"that day","ex":"すみません。その日は<ruby>忙<rt>いそが</rt></ruby>しいです。","s":0},{"w":"三日","r":"みっか","g":"the third day of the month","ex":"<ruby>今日<rt>ょ</rt></ruby>は<ruby>三<rt>みっ</rt></ruby>日です。","s":0},{"w":"十五日","r":"じゅうごにち","g":"the fifteenth day of the month","ex":"<ruby>明日<rt>し</rt></ruby>は<ruby>十<rt>ゅ</rt></ruby>五日です。","s":0},{"w":"日曜日","r":"にちようび","g":"Sunday","ex":"日<ruby>曜<rt>よう</rt></ruby>日は<ruby>休<rt>やす</rt></ruby>みです。","s":0}]},{"n":3,"k":"一","kun":[{"t":"ひと（つ）","s":0}],"on":[{"t":"イチ","s":0},{"t":"イッ","s":0}],"vocab":[{"w":"一つ","r":"ひとつ","g":"one","ex":"すみません。それを一つください。","s":0},{"w":"一人","r":"ひとり","g":"one person","ex":"一人でホンコンに<ruby>行<rt>い</rt></ruby>きます。","s":0},{"w":"一日","r":"いちにち","g":"one day","ex":"ホンコンに一日います。","s":0},{"w":"一日","r":"ついたち","g":"the first day of the month","ex":"一日にホンコンに<ruby>行<rt>い</rt></ruby>きます。","s":0},{"w":"一分","r":"いっぷん","g":"one minute","ex":"ここからホテルまで一分です。","s":0}]},{"n":4,"k":"二","kun":[{"t":"ふた（つ）","s":0}],"on":[{"t":"ニ","s":0}],"vocab":[{"w":"二つ","r":"ふたつ","g":"two","ex":"コーヒーを二つください。","s":0},{"w":"二日","r":"ふつか","g":"two days; the second day of the month","ex":"パリに二日いました。<ruby>今<rt>きょ</rt></ruby><ruby>日<rt>ょう</rt></ruby>は二日です。","s":0},{"w":"二人","r":"ふたり","g":"two people","ex":"二人で<ruby>行<rt>い</rt></ruby>きます。","s":0},{"w":"二時間","r":"にじかん","g":"two hours","ex":"二<ruby>時<rt>じ</rt></ruby><ruby>間<rt>かん</rt></ruby>テニスをしました。","s":0}]},{"n":5,"k":"三","kun":[{"t":"みっ（つ）","s":0}],"on":[{"t":"サン","s":0}],"vocab":[{"w":"三つ","r":"みっつ","g":"three","ex":"ハンバーガーを三つとポテトを二つください。","s":0},{"w":"三日","r":"みっか","g":"three days; the third day of the month","ex":"ローマに三日いました。三日にロンドンに<ruby>行<rt>い</rt></ruby>きます。","s":0},{"w":"三人","r":"さんにん","g":"three people","ex":"家族は三人です。","s":0}]},{"n":6,"k":"四","kun":[{"t":"よっ（つ）","s":0},{"t":"よん","s":0},{"t":"よ","s":0}],"on":[{"t":"シ","s":0}],"vocab":[{"w":"四つ","r":"よっつ","g":"four","ex":"このパンを四つください。","s":0},{"w":"四日","r":"よっか","g":"four days; the fourth day of the month","ex":"カナダに四日います。<ruby>今日<rt>ょ</rt></ruby>は四日です。","s":0},{"w":"四回","r":"よんかい","g":"four times","ex":"ディズニーランドに<ruby>四回<rt>かい</rt></ruby><ruby>行<rt>い</rt></ruby>きました。","s":0},{"w":"四人","r":"よにん","g":"four people","ex":"<ruby>家<rt>か</rt></ruby><ruby>族<rt>ぞく</rt></ruby>は四人です。","s":0},{"w":"四月","r":"しがつ","g":"April","ex":"<ruby>今<rt>きょ</rt></ruby><ruby>日<rt>ょう</rt></ruby>は四<ruby>月<rt>がつ</rt></ruby>四日です。","s":0}]},{"n":7,"k":"五","kun":[{"t":"いつ（つ）","s":0}],"on":[{"t":"ゴ","s":0}],"vocab":[{"w":"五つ","r":"いつつ","g":"five","ex":"チーズバーガーを五つください。","s":0},{"w":"五日","r":"いつか","g":"five days; the fifth day of the month","ex":"サンフランシスコに五日いました。<ruby>今日<rt>ょ</rt></ruby>は五日です。","s":0},{"w":"五人","r":"ごにん","g":"five people","ex":"五人でキャンプに<ruby>行<rt>い</rt></ruby>きます。","s":0}]},{"n":8,"k":"六","kun":[{"t":"むっ（つ）","s":0}],"on":[{"t":"ロク","s":0}],"vocab":[{"w":"六つ","r":"むっつ","g":"six","ex":"ビールを六つください。","s":0},{"w":"六日","r":"むいか","g":"six days; the sixth day of the month","ex":"インドに六日いました。<ruby>今<rt>きょ</rt></ruby><ruby>日<rt>ょう</rt></ruby>は六日です。","s":0},{"w":"六人","r":"ろくにん","g":"six people","ex":"<ruby>家<rt>か</rt></ruby><ruby>族<rt>ぞく</rt></ruby>は六人です。","s":0}]},{"n":9,"k":"七","kun":[{"t":"なな（つ）","s":0},{"t":"なな","s":0}],"on":[{"t":"シチ","s":0}],"vocab":[{"w":"七つ","r":"ななつ","g":"seven","ex":"コーラを七つください。","s":0},{"w":"七回","r":"ななかい","g":"seven times","ex":"ディズニーシーに<ruby>七回<rt>かい</rt></ruby><ruby>行<rt>い</rt></ruby>きました。","s":0},{"w":"七日","r":"なのか","g":"seven days; the seventh day of the month","ex":"ロンドンに七日いました。七日は休みです。","s":0},{"w":"七人","r":"しちにん","g":"seven people","ex":"<ruby>家<rt>か</rt></ruby><ruby>族<rt>ぞく</rt></ruby>は七人です。","s":0}]},{"n":10,"k":"八","kun":[{"t":"やっ（つ）","s":0}],"on":[{"t":"ハチ","s":0}],"vocab":[{"w":"八つ","r":"やっつ","g":"eight","ex":"このりんごを八つください。","s":0},{"w":"八日","r":"ようか","g":"eight days; the eighth day of the month","ex":"シンガポールに八日いました。八日は<ruby>休<rt>やす</rt></ruby>みです。","s":0},{"w":"八人","r":"はちにん","g":"eight people","ex":"<ruby>家<rt>か</rt></ruby><ruby>族<rt>ぞく</rt></ruby>は八人います。","s":0}]},{"n":11,"k":"九","kun":[{"t":"ここの（つ）","s":0}],"on":[{"t":"キュウ","s":0},{"t":"ク","s":0}],"vocab":[{"w":"九つ","r":"ここのつ","g":"nine","ex":"コーヒーを九つください。","s":0},{"w":"九日","r":"ここのか","g":"nine days; the ninth day of the month","ex":"イタリアに九日いました。九日は休みです。","s":0},{"w":"九人","r":"きゅうにん","g":"nine people","ex":"<ruby>家<rt>か</rt></ruby><ruby>族<rt>ぞく</rt></ruby>は九人です。","s":0},{"w":"九月","r":"くがつ","g":"September","ex":"<ruby>今<rt>きょ</rt></ruby><ruby>日<rt>ょう</rt></ruby>は九<ruby>月<rt>がつ</rt></ruby>九日です。","s":0}]},{"n":12,"k":"十","kun":[{"t":"とお","s":0}],"on":[{"t":"ジュウ","s":0}],"vocab":[{"w":"十","r":"とお","g":"ten","ex":"「いくつありますか」、「一つ、二つ、・・・・、九つ、十」","s":0},{"w":"十日","r":"とおか","g":"ten days; the tenth day of the month","ex":"オーストラリアに十日いました。十日は<ruby>休<rt>やす</rt></ruby>みです。","s":0},{"w":"十人","r":"じゅうにん","g":"ten people","ex":"家族は十人です。","s":0}]},{"n":13,"k":"月","kun":[{"t":"つき","s":0}],"on":[{"t":"ゲツ","s":0},{"t":"ガツ","s":0}],"vocab":[{"w":"月","r":"つき","g":"moon; month","ex":"月がとてもきれいです。月に一<ruby>回<rt>い</rt></ruby>サッカーをします。","s":0},{"w":"月曜日","r":"げつようび","g":"Monday","ex":"月曜日にカナダに<ruby>行<rt>い</rt></ruby>きます。","s":0},{"w":"一か月","r":"いっかげつ","g":"one month","ex":"ドイツに一か月いました。","s":0},{"w":"四月","r":"しがつ","g":"April","ex":"四月四日に<ruby>東<rt>とう</rt></ruby><ruby>京<rt>きょう</rt></ruby>に<ruby>来<rt>き</rt></ruby>ました。","s":0}]},{"n":14,"k":"火","kun":[{"t":"ひ","s":0}],"on":[{"t":"カ","s":0}],"vocab":[{"w":"火","r":"ひ","g":"fire","ex":"火はあぶないです。","s":0},{"w":"火曜日","r":"かようび","g":"Tuesday","ex":"火<ruby>曜<rt>よう</rt></ruby>日にどこに<ruby>行<rt>い</rt></ruby>きましたか。","s":0}]},{"n":15,"k":"水","kun":[{"t":"みず","s":0}],"on":[{"t":"スイ","s":0}],"vocab":[{"w":"水","r":"みず","g":"water","ex":"すみません。水をください。","s":0},{"w":"水曜日","r":"すいようび","g":"Wednesday","ex":"十三日は水<ruby>曜<rt>よう</rt></ruby>日です。","s":0}]},{"n":16,"k":"木","kun":[{"t":"き","s":0}],"on":[{"t":"モク","s":0}],"vocab":[{"w":"木","r":"き","g":"tree; wood","ex":"木の<ruby>上<rt>うえ</rt></ruby>にカラス(crow)がたくさんいます。この木のテーブルはいくらですか。","s":0},{"w":"木曜日","r":"もくようび","g":"Thursday","ex":"二十四日は木曜日です。","s":0}]},{"n":17,"k":"金","kun":[{"t":"かね","s":0}],"on":[{"t":"キン","s":0}],"vocab":[{"w":"お金","r":"おかね","g":"money","ex":"すみません。お金を<ruby>貸<rt>か</rt></ruby>してください。","s":0},{"w":"金","r":"きん","g":"gold","ex":"これは金のネックレスです。","s":0},{"w":"金曜日","r":"きんようび","g":"Friday","ex":"レッスンは火曜日と金曜日です。","s":0}]},{"n":18,"k":"土","kun":[{"t":"つち","s":1}],"on":[{"t":"ド","s":0}],"vocab":[{"w":"土","r":"つち","g":"soil; earth","ex":"この土はかたいです。","s":1},{"w":"土曜日","r":"どようび","g":"Saturday","ex":"土曜日にテニスをします。","s":0}]},{"n":19,"k":"百","kun":[],"on":[{"t":"ヒャク （＝hundred）","s":0}],"vocab":[{"w":"百円","r":"ひゃくえん","g":"one hundred yen","ex":"百<ruby>円<rt>えん</rt></ruby>ショップはどこにありますか。","s":0}]},{"n":20,"k":"千","kun":[],"on":[{"t":"セン","s":0}],"vocab":[{"w":"千円","r":"せんえん","g":"one thousand yen","ex":"あのレストランのランチは千<ruby>円<rt>えん</rt></ruby>です。","s":0}]},{"n":21,"k":"万","kun":[],"on":[{"t":"マン","s":0}],"vocab":[{"w":"三万円","r":"さんまんえん","g":"thirty thousand yen","ex":"このバッグは三<ruby>万円<rt>えん</rt></ruby>でした。","s":0}]},{"n":22,"k":"円","kun":[],"on":[{"t":"エン","s":0}],"vocab":[{"w":"百円","r":"ひゃくえん","g":"one hundred yen","ex":"これは三つで百円です。","s":0}]},{"n":23,"k":"行","kun":[{"t":"い（きます）","s":0},{"t":"おこな（います）","s":1}],"on":[{"t":"コウ","s":0}],"vocab":[{"w":"行きます","r":"いきます","g":"go","ex":"いっしょにレストランに行きませんか。","s":0},{"w":"行います","r":"おこないます","g":"do; hold","ex":"どこでミーティングを行いますか。","s":1},{"w":"銀行","r":"ぎんこう","g":"bank","ex":"これから銀行に行きます。","s":0},{"w":"旅行します","r":"りょこうします","g":"travel","ex":"ヨーロッパを<ruby>旅<rt>りょ</rt></ruby>行したいです。","s":1}]},{"n":24,"k":"来","kun":[{"t":"き（ます）","s":0}],"on":[{"t":"ライ","s":0}],"vocab":[{"w":"来ます","r":"きます","g":"come","ex":"六月六日にアメリカから<ruby>東<rt>とう</rt></ruby><ruby>京<rt>きょう</rt></ruby>に来ました。","s":0},{"w":"来月","r":"らいげつ","g":"next month","ex":"来月、一人でカナダに行きます。","s":0}]},{"n":25,"k":"休","kun":[{"t":"やす（みます）","s":0}],"on":[],"vocab":[{"w":"休みます","r":"やすみます","g":"rest; have a day off; be absent","ex":"<ruby>少<rt>すこ</rt></ruby>し休みましょう。三日から七日まで休みます。<ruby>明<rt>あし</rt></ruby><ruby>日<rt>した</rt></ruby>のレッスンは休みます。","s":0},{"w":"休み","r":"やすみ","g":"holiday; vacation","ex":"休みにオーストラリアに行きます。","s":0}]},{"n":26,"k":"見","kun":[{"t":"み（ます）","s":0},{"t":"み（えます）","s":1},{"t":"み（せます）","s":0}],"on":[{"t":"ケン","s":1}],"vocab":[{"w":"見ます","r":"みます","g":"see","ex":"<ruby>富<rt>ふ</rt></ruby>士山を見ました。look： これを見てください。watch： テレビでそのニュースを見ました。","s":0},{"w":"見えます","r":"みえます","g":"be visible","ex":"ここから<ruby>東<rt>とう</rt></ruby><ruby>京<rt>きょう</rt></ruby>タワーが見えます。","s":1},{"w":"見せます","r":"みせます","g":"show","ex":"メニューを見せてください。","s":0},{"w":"意見","r":"いけん","g":"opinion","ex":"みなさんの<ruby>意<rt>い</rt></ruby>見を<ruby>聞<rt>き</rt></ruby>きたいです。","s":1}]},{"n":27,"k":"今","kun":[{"t":"いま","s":0}],"on":[{"t":"コン","s":0}],"vocab":[{"w":"今","r":"いま","g":"now","ex":"今、ビデオを見ています。","s":0},{"w":"今月","r":"こんげつ","g":"this month","ex":"今月の十日に<ruby>東<rt>とう</rt></ruby><ruby>京<rt>きょう</rt></ruby>に来ました。","s":0},{"w":"今日","r":"きょう","g":"today","ex":"今日のレッスンはおもしろかったです。","s":0}]},{"n":28,"k":"大","kun":[{"t":"おお（きい）","s":0}],"on":[{"t":"ダイ","s":0},{"t":"タイ","s":1}],"vocab":[{"w":"大きい","r":"おおきい","g":"big","ex":"大きい木があります。","s":0},{"w":"大学","r":"だいがく","g":"university","ex":"イギリスの<ruby>大<rt>が</rt></ruby><ruby>学<rt>がく</rt></ruby>に行きたいです。","s":0},{"w":"大切","r":"たいせつ","g":"important","ex":"これは大<ruby>切<rt>せつ</rt></ruby>なデータです。","s":1},{"w":"大人","r":"おとな","g":"adult","ex":"大人は千八百円です。","s":0}]},{"n":29,"k":"小","kun":[{"t":"ちい（さい）","s":0},{"t":"こ","s":1}],"on":[{"t":"ショウ","s":0}],"vocab":[{"w":"小さい","r":"ちいさい","g":"small","ex":"あの小さいカップは五百円です。","s":0},{"w":"小鳥","r":"ことり","g":"small bird","ex":"木の上に小<ruby>鳥<rt>とり</rt></ruby>がいます。","s":1},{"w":"小学校","r":"しょうがっこう","g":"elementary school","ex":"あれは小<ruby>学<rt>っ</rt></ruby><ruby>校<rt>こ</rt></ruby>です。","s":0}]},{"n":30,"k":"上","kun":[{"t":"うえ","s":0},{"t":"あ（げます）","s":1},{"t":"あ（がります）","s":1}],"on":[{"t":"ジョウ","s":0}],"vocab":[{"w":"上","r":"うえ","g":"on; above","ex":"テーブルの上にお金があります。<ruby>窓<rt>まど</rt></ruby>の上に<ruby>時<rt>と</rt></ruby><ruby>計<rt>けい</rt></ruby>があります。","s":0},{"w":"上げます","r":"あげます","g":"raise","ex":"来月から<ruby>給<rt>きゅう</rt></ruby><ruby>料<rt>りょう</rt></ruby>（salary）を上げます。","s":1},{"w":"上がります","r":"あがります","g":"go up; rise","ex":"来月から<ruby>給<rt>ゅ</rt></ruby><ruby>料<rt>ょ</rt></ruby>が上がります。","s":1},{"w":"上手","r":"じょうず","g":"good at; skillful","ex":"あの人はゴルフが上<ruby>手<rt>ず</rt></ruby>です。","s":0}]},{"n":31,"k":"下","kun":[{"t":"した","s":0},{"t":"さ（げます）","s":1},{"t":"さ（がります）","s":1}],"on":[{"t":"カ","s":0}],"vocab":[{"w":"下","r":"した","g":"under","ex":"テーブルの下にねこがいます。","s":0},{"w":"くつ下","r":"くつした","g":"socks","ex":"そのくつ下を見せてください。","s":1},{"w":"下げます","r":"さげます","g":"lower; get down","ex":"来月から<ruby>給<rt>きゅう</rt></ruby><ruby>料<rt>りょう</rt></ruby>を下げます。","s":1},{"w":"下がります","r":"さがります","g":"go down","ex":"来月から<ruby>給<rt>きゅう</rt></ruby><ruby>料<rt>りょう</rt></ruby>が下がります。","s":1},{"w":"地下鉄","r":"ちかてつ","g":"subway; underground","ex":"地下<ruby>鉄<rt>てつ</rt></ruby>で行きましょう。","s":0}]},{"n":32,"k":"中","kun":[{"t":"なか","s":0}],"on":[{"t":"チュウ","s":0}],"vocab":[{"w":"中","r":"なか","g":"inside","ex":"ポケットの中に五万円あります。","s":0},{"w":"中国","r":"ちゅうごく","g":"China","ex":"中国に行きたいです。","s":0},{"w":"電話中","r":"でんわちゅう","g":"on the phone","ex":"今、<ruby>電<rt>でん</rt></ruby><ruby>話<rt>わ</rt></ruby>中です。","s":0},{"w":"一日中","r":"いちにちじゅう","g":"all day long","ex":"休みの日は一日中テレビを見ています。","s":0}]},{"n":33,"k":"右","kun":[{"t":"みぎ","s":0}],"on":[],"vocab":[{"w":"右","r":"みぎ","g":"right","ex":"右にまがってください。","s":0}]},{"n":34,"k":"左","kun":[{"t":"ひだり","s":0}],"on":[],"vocab":[{"w":"左","r":"ひだり","g":"left","ex":"左にまがってください。","s":0}]},{"n":35,"k":"山","kun":[{"t":"やま","s":0}],"on":[{"t":"サン","s":0}],"vocab":[{"w":"山","r":"やま","g":"mountain","ex":"今月の休みに山に行きます。","s":0},{"w":"富士山","r":"ふじさん","g":"Mt. Fuji","ex":"来月、<ruby>富<rt>ふ</rt></ruby>士山に行きます。","s":0}]},{"n":36,"k":"川","kun":[{"t":"かわ","s":0}],"on":[],"vocab":[{"w":"川","r":"かわ","g":"river","ex":"きれいな川ですね。","s":0}]},{"n":37,"k":"白","kun":[{"t":"しろ（い）","s":0},{"t":"しろ","s":0}],"on":[],"vocab":[{"w":"白い","r":"しろい","g":"white (adj.)","ex":"白いコートは三万四千円です。","s":0},{"w":"白","r":"しろ","g":"white (noun)","ex":"<ruby>私<rt>わたし</rt></ruby>は白が<ruby>好<rt>す</rt></ruby>きです。","s":0}]},{"n":38,"k":"本","kun":[],"on":[{"t":"ホン","s":0}],"vocab":[{"w":"本","r":"ほん","g":"book","ex":"この本は千二百円です。","s":0},{"w":"九本","r":"きゅうほん","g":"nine pieces (long object)","ex":"たばこを九本すいました。","s":0},{"w":"日本","r":"にほん","g":"Japan","ex":"六月にイタリアから日本に来ました。","s":0},{"w":"本当","r":"ほんとう","g":"true; real","ex":"それは本<ruby>当<rt>とう</rt></ruby>ですか。","s":1},{"w":"本社","r":"ほんしゃ","g":"head office","ex":"本<ruby>社<rt>しゃ</rt></ruby>はどこにありますか。","s":1}]},{"n":39,"k":"子","kun":[{"t":"こ","s":0}],"on":[],"vocab":[{"w":"子ども","r":"こども","g":"child","ex":"<ruby>中<rt>なか</rt></ruby><ruby>川<rt>がわ</rt></ruby>さんは六<ruby>歳<rt>さい</rt></ruby>の子どもが一人います。","s":0},{"w":"子どもたち","r":"こどもたち","g":"children","ex":"子どもたちは川に行きました。","s":0},{"w":"この子","r":"このこ","g":"this child","ex":"この子は四<ruby>歳<rt>さい</rt></ruby>です。","s":0}]},{"n":40,"k":"男","kun":[{"t":"おとこ","s":0}],"on":[{"t":"ダン","s":1}],"vocab":[{"w":"男","r":"おとこ","g":"man","ex":"あの男の人は大木さんです。","s":0},{"w":"男の子","r":"おとこのこ","g":"boy","ex":"三<ruby>歳<rt>さい</rt></ruby>の男の子が一人います。","s":0},{"w":"男性","r":"だんせい","g":"man; male","ex":"男<ruby>性<rt>せい</rt></ruby>のトイレは右です。","s":1}]},{"n":41,"k":"女","kun":[{"t":"おんな","s":0}],"on":[{"t":"ジョ","s":1}],"vocab":[{"w":"女","r":"おんな","g":"woman","ex":"あの女の人はフランス人です。","s":0},{"w":"女の子","r":"おんなのこ","g":"girl","ex":"五<ruby>歳<rt>さい</rt></ruby>の女の子が一人います。","s":0},{"w":"女性","r":"じょせい","g":"woman; female","ex":"女<ruby>性<rt>せい</rt></ruby>のトイレは左です。","s":1}]},{"n":42,"k":"父","kun":[{"t":"ちち","s":0}],"on":[{"t":"フ","s":1}],"vocab":[{"w":"父","r":"ちち","g":"(my) father","ex":"父はフランスにいます。","s":0},{"w":"お父さん","r":"おとうさん","g":"(someones) father","ex":"お父さんはいつ日本に来ましたか。","s":0},{"w":"祖父","r":"そふ","g":"(my) grandfather","ex":"祖父は九十五<ruby>歳<rt>い</rt></ruby>です。","s":1}]},{"n":43,"k":"母","kun":[{"t":"はは","s":0}],"on":[{"t":"ボ","s":1}],"vocab":[{"w":"母","r":"はは","g":"(my) mother","ex":"母の<ruby>誕<rt>たん</rt></ruby><ruby>生<rt>じょう</rt></ruby>日にプレゼントをあげました。","s":0},{"w":"お母さん","r":"おかあさん","g":"(someones) mother","ex":"お母さんはいつ日本に来ますか。","s":0},{"w":"祖母","r":"そぼ","g":"(my) grandmother","ex":"<ruby>祖<rt>そ</rt></ruby>母はやさしいです。","s":1}]},{"n":44,"k":"友","kun":[{"t":"とも","s":0}],"on":[],"vocab":[{"w":"友だち","r":"ともだち","g":"friend","ex":"今日、友だちにメールしました。","s":0}]},{"n":45,"k":"先","kun":[{"t":"さき","s":0}],"on":[{"t":"セン","s":0}],"vocab":[{"w":"先に","r":"さきに","g":"earlier","ex":"お先に<ruby>失<rt>しつ</rt></ruby><ruby>礼<rt>れい</rt></ruby>します。","s":0},{"w":"先月","r":"せんげつ","g":"last month","ex":"先月、友だちとミュージカルを見ました。","s":0}]},{"n":46,"k":"生","kun":[{"t":"い（きます）","s":1},{"t":"う（まれます）","s":0},{"t":"なま","s":1}],"on":[{"t":"セイ","s":0},{"t":"ショウ","s":1}],"vocab":[{"w":"生きます","r":"いきます","g":"live","ex":"百<ruby>歳<rt>さい</rt></ruby>まで生きたいです。","s":1},{"w":"生まれます","r":"うまれます","g":"be born","ex":"先月、子どもが生まれました。","s":0},{"w":"生","r":"なま","g":"raw","ex":"生の魚がきらいです。","s":1},{"w":"生ビール","r":"なまビール","g":"draft beer","ex":"すみません。生ビールを一つおねがいします。","s":1},{"w":"先生","r":"せんせい","g":"teacher","ex":"あの女の先生はとてもやさしいです。","s":0},{"w":"誕生日","r":"たんじょうび","g":"birthday","ex":"<ruby>私<rt>わたし</rt></ruby>の<ruby>誕<rt>たん</rt></ruby>生日は九月六日です。","s":1}]},{"n":47,"k":"学","kun":[{"t":"まな（びます）","s":1}],"on":[{"t":"ガク","s":0}],"vocab":[{"w":"学びます","r":"まなびます","g":"learn; study","ex":"どこでフランス語を学びましたか。","s":1},{"w":"学生","r":"がくせい","g":"student","ex":"わたしは学生ですから、あまりお金がありません。","s":0},{"w":"小学生","r":"しょうがくせい","g":"elementary school children","ex":"この子は小学生です。","s":0},{"w":"中学生","r":"ちゅうがくせい","g":"junior high school student","ex":"中学生の子どもが一人います。","s":0},{"w":"大学","r":"だいがく","g":"university; college","ex":"スペインの大学に行きました。","s":0},{"w":"大学生","r":"だいがくせい","g":"university student","ex":"大学生はよくアルバイトをします。","s":0}]},{"n":48,"k":"校","kun":[],"on":[{"t":"コウ","s":0}],"vocab":[{"w":"学校","r":"がっこう","g":"school","ex":"この学校は<ruby>新<rt>あたら</rt></ruby>しいです。","s":0},{"w":"小学校","r":"しょうがっこう","g":"elementary school","ex":"うちの<ruby>近<rt>ちか</rt></ruby>くに小学校があります。","s":0},{"w":"中学校","r":"ちゅうがっこう","g":"junior high school","ex":"あの人は中学校の先生です。","s":0}]},{"n":49,"k":"何","kun":[{"t":"なに","s":0},{"t":"なん","s":0}],"on":[],"vocab":[{"w":"何","r":"なに","g":"what","ex":"休みの日に何をしますか。","s":0},{"w":"何","r":"なん","g":"ｗhat","ex":"これは何ですか。","s":0},{"w":"何+[noun]","r":"なに+[noun]","g":"what","ex":"あの人は何人ですか。","s":0},{"w":"何+[counter]","r":"なん+[counte","g":"r] how many…","ex":"パーティーに何<ruby>人<rt>にん</rt></ruby>来ましたか。","s":0}]},{"n":50,"k":"時","kun":[{"t":"とき","s":0}],"on":[{"t":"ジ","s":0}],"vocab":[{"w":"時","r":"とき","g":"when; time","ex":"子どもの時、あまりテレビを見ませんでした。その時、<ruby>私<rt>わたし</rt></ruby>は十五<ruby>歳<rt>さい</rt></ruby>でした。","s":0},{"w":"時々","r":"ときどき","g":"sometimes","ex":"時々コンビニで水をかいます。","s":0},{"w":"一時","r":"いちじ","g":"one oclock","ex":"一時に学校に来てください。","s":0}]},{"n":51,"k":"間","kun":[{"t":"あいだ","s":0},{"t":"ま","s":1}],"on":[{"t":"カン","s":0}],"vocab":[{"w":"間","r":"あいだ","g":"between","ex":"マックとスタバの間にケンタッキーがあります。","s":0},{"w":"昼間","r":"ひるま","g":"daytime","ex":"明日の<ruby>昼<rt>ひる</rt></ruby>間は<ruby>忙<rt>いそが</rt></ruby>しいです。","s":1},{"w":"時間","r":"じかん","g":"time","ex":"今日は時間がありません。","s":0},{"w":"二時間","r":"にじかん","g":"two hours","ex":"時々二時間ぐらいテニスをします。","s":0}]},{"n":52,"k":"分","kun":[{"t":"わ（けます）","s":1}],"on":[{"t":"フン","s":0},{"t":"ブン","s":1}],"vocab":[{"w":"分けます","r":"わけます","g":"divide, share","ex":"このケーキをみんなで分けましょう。","s":1},{"w":"五分","r":"ごふん","g":"five minutes","ex":"すみません。五分<ruby>待<rt>ま</rt></ruby>ってください。","s":0},{"w":"十分","r":"じゅっぷん","g":"ten minutes","ex":"うちから学校まで十分です。","s":0},{"w":"十分","r":"じゅうぶん","g":"enough; sufficient","ex":"もう十分です。ごちそうさまでした。","s":1}]},{"n":53,"k":"半","kun":[],"on":[{"t":"ハン","s":0}],"vocab":[{"w":"八時半","r":"はちじはん","g":"half past eight","ex":"八時半に学校に行きます。","s":0},{"w":"半分","r":"はんぶん","g":"half","ex":"このパンは大きいですから、半分<ruby>食<rt>た</rt></ruby>べてください。","s":0}]},{"n":54,"k":"毎","kun":[],"on":[{"t":"マイ","s":0}],"vocab":[{"w":"毎日","r":"まいにち","g":"every day","ex":"毎日三十分ジョギングします。","s":0},{"w":"毎月","r":"まいつき","g":"every month","ex":"毎月二十五日にパーティーをします。","s":0}]},{"n":55,"k":"年","kun":[{"t":"とし","s":0}],"on":[{"t":"ネン","s":0}],"vocab":[{"w":"年","r":"とし","g":"year; age","ex":"その年はとても<ruby>暑<rt>あつ</rt></ruby>かったです。（お）年はいくつですか。","s":0},{"w":"今年","r":"ことし","g":"this year","ex":"今年のクリスマスにハワイに行きます。","s":0},{"w":"毎年","r":"まいとし/まいねん","g":"every year","ex":"毎年、父と母が日本に来ます。","s":0},{"w":"2003年2003","r":"ねん","g":"(the year of) 2003: 2003","ex":"年に日本に来ました。","s":0},{"w":"来年","r":"らいねん","g":"next year","ex":"来年の六月にアメリカに行きます。","s":0},{"w":"三年(間)","r":"さんねん（かん）","g":"three years","ex":"三年（間）日本にいます。","s":0}]},{"n":56,"k":"前","kun":[{"t":"まえ","s":0}],"on":[{"t":"ゼン","s":0}],"vocab":[{"w":"前","r":"まえ","g":"before; in front of","ex":"今、九時五分前です。学校の前にスタバがあります。","s":0},{"w":"三年前","r":"さんねんまえ","g":"three years ago","ex":"三年前に日本に来ました。","s":0},{"w":"午前","r":"ごぜん","g":"morning; a.m.","ex":"今、<ruby>午<rt>ご</rt></ruby>前十時です。","s":0}]},{"n":57,"k":"後","kun":[{"t":"うし（ろ）","s":0},{"t":"あと","s":0}],"on":[{"t":"ゴ","s":0}],"vocab":[{"w":"後ろ","r":"うしろ","g":"behind","ex":"テレビの後ろにスピーカーがあります。","s":0},{"w":"後で","r":"あとで","g":"later","ex":"また後でメールします。","s":0},{"w":"一年後","r":"いちねんご","g":"one year after","ex":"一年後にフランスに行きます。","s":0},{"w":"午後","r":"ごご","g":"afternoon; p.m.","ex":"今、午後八時です。","s":0}]},{"n":58,"k":"午","kun":[],"on":[{"t":"ゴ","s":0}],"vocab":[{"w":"午前","r":"ごぜん","g":"morning; a.m.","ex":"ミーティングは午前九時からです。","s":0},{"w":"午後","r":"ごご","g":"afternoon; p.m.","ex":"土曜日の午後は休みです。","s":0}]},{"n":59,"k":"名","kun":[{"t":"な","s":0}],"on":[{"t":"メイ","s":0}],"vocab":[{"w":"名前","r":"なまえ","g":"name","ex":"こちらにお名前をおねがいします。","s":0},{"w":"有名","r":"ゆうめい","g":"famous","ex":"あの人はとても有名な先生です。","s":0}]},{"n":60,"k":"車","kun":[{"t":"くるま","s":0}],"on":[{"t":"シャ","s":0}],"vocab":[{"w":"車","r":"くるま","g":"car","ex":"父の車で来ました。","s":0},{"w":"電車","r":"でんしゃ","g":"train","ex":"毎日<ruby>電<rt>でん</rt></ruby>車で大学に行きます。","s":0}]},{"n":61,"k":"天","kun":[],"on":[{"t":"テン","s":0}],"vocab":[],"note":"オン読みのみ： テン = heaven, sky"},{"n":62,"k":"気","kun":[],"on":[{"t":"キ","s":0}],"vocab":[{"w":"天気","r":"てんき","g":"weather","ex":"今日はいい天気ですね。","s":0},{"w":"人気","r":"にんき","g":"popularity","ex":"あの先生は人気があります。","s":1},{"w":"気分","r":"きぶん","g":"feeling","ex":"今日は気分がよくないです。","s":1},{"w":"気をつけます","r":"きをつけます","g":"take care; be careful","ex":"あぶない！気をつけてください。","s":1}]},{"n":63,"k":"電","kun":[],"on":[{"t":"デン （＝electricity）","s":0}],"vocab":[{"w":"電気","r":"でんき","g":"electricity","ex":"電気をつけましょうか。","s":0},{"w":"電車","r":"でんしゃ","g":"train","ex":"毎日、電車で学校に行きます。","s":0}]},{"n":64,"k":"話","kun":[{"t":"はな（します）","s":0},{"t":"はなし","s":0}],"on":[{"t":"ワ","s":0}],"vocab":[{"w":"話します","r":"はなします","g":"speak; talk; tell","ex":"<ruby>会<rt>かい</rt></ruby><ruby>社<rt>しゃ</rt></ruby>で日本<ruby>語<rt>ご</rt></ruby>を話します。友だちに話します。","s":0},{"w":"話","r":"はなし","g":"story","ex":"おもしろい話ですね。","s":0},{"w":"電話","r":"でんわ","g":"telephone","ex":"今日、母に電話しました。","s":0}]},{"n":65,"k":"食","kun":[{"t":"た（べます）","s":0}],"on":[{"t":"ショク","s":0}],"vocab":[{"w":"食べます","r":"たべます","g":"eat","ex":"このケーキを食べてもいいですか。","s":0},{"w":"食堂","r":"しょくどう","g":"dining room","ex":"<ruby>会<rt>かい</rt></ruby><ruby>社<rt>しゃ</rt></ruby>の食<ruby>堂<rt>どう</rt></ruby>でカレーを食べました。","s":0}]},{"n":66,"k":"聞","kun":[{"t":"き（きます）","s":0},{"t":"き（こえます）","s":1}],"on":[{"t":"ブン","s":0}],"vocab":[{"w":"聞きます","r":"ききます","g":"hear; listen; ask","ex":"友だちにその話を聞きました。車の中でラジオを聞きます。すみません。ちょっと聞いてもいいですか。","s":0},{"w":"聞こえます","r":"きこえます","g":"be audible","ex":"すみません。よく聞こえません。","s":1},{"w":"新聞","r":"しんぶん","g":"newspaper","ex":"これは三日前の<ruby>新<rt>し</rt></ruby>聞です。","s":0}]},{"n":67,"k":"書","kun":[{"t":"か（きます）","s":0}],"on":[{"t":"ショ","s":1}],"vocab":[{"w":"書きます","r":"かきます","g":"write","ex":"ここに名前を書いてください。","s":0},{"w":"図書館","r":"としょかん","g":"library","ex":"今日の午後、<ruby>図<rt>と</rt></ruby>書<ruby>館<rt>かん</rt></ruby>に行きます。","s":1}]},{"n":68,"k":"読","kun":[{"t":"よ（みます）","s":0}],"on":[{"t":"ドク","s":1}],"vocab":[{"w":"読みます","r":"よみます","g":"read","ex":"毎日電車の中で<ruby>新<rt>しん</rt></ruby>聞を読みます。","s":0},{"w":"読書","r":"どくしょ","g":"reading","ex":"母は読書が<ruby>好<rt>す</rt></ruby>きです。","s":1}]},{"n":69,"k":"国","kun":[{"t":"くに","s":0}],"on":[{"t":"コク","s":0}],"vocab":[{"w":"国","r":"くに","g":"country","ex":"あなたの国は、今何時ですか。","s":0},{"w":"中国","r":"ちゅうごく","g":"China","ex":"中国に行きたいです。","s":0},{"w":"国際電話","r":"こくさいでんわ","g":"international call","ex":"ニューヨークに国<ruby>際<rt>さい</rt></ruby>電話をかけました。","s":1}]},{"n":70,"k":"外","kun":[{"t":"そと","s":0}],"on":[{"t":"ガイ","s":0}],"vocab":[{"w":"外","r":"そと","g":"outside","ex":"天気がいいですから、外で食べましょう。","s":0},{"w":"外国","r":"がいこく","g":"foreign country","ex":"来月の休みに外国に行きます。","s":0},{"w":"外国人","r":"がいこくじん","g":"foreigner","ex":"外国人の友だちがたくさんいます。","s":0}]},{"n":71,"k":"語","kun":[],"on":[{"t":"ゴ (＝language)","s":0}],"vocab":[{"w":"日本語","r":"にほんご","g":"Japanese (language)","ex":"日本語で書いてください。","s":0},{"w":"英語","r":"えいご","g":"English (language)","ex":"電車の中で<ruby>英<rt>い</rt></ruby>語の<ruby>新<rt>し</rt></ruby>聞を読みます。","s":0}]},{"n":72,"k":"入","kun":[{"t":"い（れます）","s":0},{"t":"はい（ります）","s":0}],"on":[{"t":"ニュウ","s":1}],"vocab":[{"w":"入れます","r":"いれます","g":"put in","ex":"ここにお金を入れてください。","s":0},{"w":"入ります","r":"はいります","g":"enter; join","ex":"入ってもいいですか。スポーツクラブに入りました。","s":0},{"w":"入学します","r":"にゅうがくします","g":"enter a school","ex":"先月、大学に入学しました。","s":1}]},{"n":73,"k":"出","kun":[{"t":"だ（します）","s":0},{"t":"で（ます）","s":0}],"on":[{"t":"シュツ","s":1}],"vocab":[{"w":"出します","r":"だします","g":"take out; send; hand in","ex":"ポケットからお金を出します。あした<ruby>手<rt>て</rt></ruby><ruby>紙<rt>がみ</rt></ruby>を出します。レポートを出してください。","s":0},{"w":"出ます","r":"でます","g":"leave; attend","ex":"電車は九時に駅を出ます。<ruby>明<rt>あし</rt></ruby><ruby>日<rt>した</rt></ruby>、ミーティングに出ますか。","s":0},{"w":"出かけます","r":"でかけます","g":"go out","ex":"田中さんはもう出かけましたよ。","s":0},{"w":"出発します","r":"しゅっぱつします","g":"leave; depart","ex":"<ruby>明<rt>あし</rt></ruby><ruby>日<rt>した</rt></ruby>、八時に出<ruby>発<rt>ぱつ</rt></ruby>しましょう。","s":1}]},{"n":74,"k":"雨","kun":[{"t":"あめ","s":0}],"on":[],"vocab":[{"w":"雨","r":"あめ","g":"rain","ex":"今日の午後は雨です。","s":0}]},{"n":75,"k":"東","kun":[{"t":"ひがし","s":0}],"on":[{"t":"トウ","s":0}],"vocab":[{"w":"東","r":"ひがし","g":"east","ex":"こちらが東です。","s":0},{"w":"東京","r":"とうきょう","g":"Tokyo","ex":"東<ruby>京<rt>きょう</rt></ruby>は人がたくさんいます。","s":0}]},{"n":76,"k":"西","kun":[{"t":"にし","s":0}],"on":[{"t":"セイ","s":1},{"t":"サイ","s":1}],"vocab":[{"w":"西","r":"にし","g":"west","ex":"あちらが西です。","s":0},{"w":"西洋","r":"せいよう","g":"the West; Western","ex":"西<ruby>洋<rt>よう</rt></ruby><ruby>料<rt>りょう</rt></ruby><ruby>理<rt>り</rt></ruby>が<ruby>好<rt>す</rt></ruby>きですか。","s":1},{"w":"関西","r":"かんさい","g":"the Kansai region","ex":"<ruby>関<rt>かん</rt></ruby>西に行ったことがありますか。","s":1}]},{"n":77,"k":"南","kun":[{"t":"みなみ","s":0}],"on":[{"t":"ナン","s":1}],"vocab":[{"w":"南","r":"みなみ","g":"south","ex":"そちらが南です。","s":0},{"w":"東南アジア","r":"とうなんアジア","g":"Southeast Asia","ex":"東南アジアの国に行きたいです。","s":1}]},{"n":78,"k":"北","kun":[{"t":"きた","s":0}],"on":[{"t":"ホク","s":1}],"vocab":[{"w":"北","r":"きた","g":"north","ex":"どちらが北ですか。","s":0},{"w":"東北","r":"とうほく","g":"Tohoku region","ex":"東北はとても<ruby>寒<rt>さむ</rt></ruby>いです。","s":1}]},{"n":79,"k":"長","kun":[{"t":"なが（い）","s":0}],"on":[{"t":"チョウ","s":1}],"vocab":[{"w":"長い","r":"ながい","g":"long","ex":"三時間のレッスンは長いです。","s":0},{"w":"校長","r":"こうちょう","g":"principal","ex":"これは校長先生の車です。","s":1}]},{"n":80,"k":"高","kun":[{"t":"たか（い）","s":0}],"on":[{"t":"コウ","s":1}],"vocab":[{"w":"高い","r":"たかい","g":"high; expensive","ex":"あのビルは高いです。このレストランは高いです。","s":0},{"w":"高校","r":"こうこう","g":"high school","ex":"高校で日本語を学びました。","s":1},{"w":"高校生","r":"こうこうせい","g":"high school student","ex":"高校生の子どもが一人います。","s":1}]},{"n":81,"k":"口","kun":[{"t":"くち","s":0}],"on":[{"t":"コウ","s":1}],"vocab":[{"w":"口","r":"くち","g":"mouth","ex":"あの男の人は口が大きいです。","s":0},{"w":"入口","r":"いりぐち","g":"entrance","ex":"右に入口があります。","s":0},{"w":"出口","r":"でぐち","g":"exit","ex":"左に出口があります。","s":0},{"w":"人口","r":"じんこう","g":"population","ex":"日本の人口は一<ruby>億<rt>おく</rt></ruby>二千四百万人ぐらいです。","s":1}]},{"n":82,"k":"目","kun":[{"t":"め","s":0}],"on":[],"vocab":[{"w":"目","r":"め","g":"eye","ex":"あの女の人は目が大きいです。","s":0}]},{"n":83,"k":"手","kun":[{"t":"て","s":0}],"on":[{"t":"シュ","s":1}],"vocab":[{"w":"手","r":"て","g":"hand; arm","ex":"手を洗いたいです。あの男の人は手が長いです。","s":0},{"w":"お手洗","r":"いおてあらい","g":"lavatory; rest room","ex":"すみません。お手<ruby>洗<rt>あら</rt></ruby>いはどこですか。","s":1},{"w":"運転手","r":"うんてんしゅ","g":"driver","ex":"バスの<ruby>運<rt>うん</rt></ruby><ruby>転<rt>てん</rt></ruby>手になりたいです。","s":1},{"w":"上手","r":"じょうず","g":"skillful","ex":"母はテニスがとても上手です。","s":0},{"w":"下手","r":"へた","g":"poor; unskillful","ex":"父はゴルフが下手です。","s":0}]},{"n":84,"k":"足","kun":[{"t":"あし","s":0},{"t":"た（ります）","s":1}],"on":[],"vocab":[{"w":"足","r":"あし","g":"foot; leg","ex":"足のサイズは何センチですか。あの男の子は足が長いです。","s":0},{"w":"足ります","r":"たります","g":"enough","ex":"一万円で足りますか。","s":1}]},{"n":85,"k":"近","kun":[{"t":"ちか（い）","s":0}],"on":[{"t":"キン","s":1}],"vocab":[{"w":"近い","r":"ちかい","g":"close","ex":"中国と日本は近いです。","s":0},{"w":"近く","r":"ちかく","g":"neighborhood","ex":"この近くにコンビニがありますか。","s":0},{"w":"近所","r":"きんじょ","g":"neighborhood","ex":"近<ruby>所<rt>じょ</rt></ruby>に中学校があります。","s":1},{"w":"最近","r":"さいきん","g":"recently","ex":"<ruby>最<rt>い</rt></ruby>近、どんな本を読みましたか。","s":1}]},{"n":86,"k":"有","kun":[{"t":"あ（ります）","s":0}],"on":[{"t":"ユウ","s":0}],"vocab":[{"w":"有ります","r":"あります","g":"exist: （","ex":"山に木がたくさん有ります。「あります」はあまり<ruby>漢<rt>かん</rt></ruby><ruby>字<rt>じ</rt></ruby>で書きません。よくひらがなで書きます）","s":0},{"w":"有名","r":"ゆうめい","g":"famous","ex":"有名なレストランに行きました。","s":0}]},{"n":87,"k":"花","kun":[{"t":"はな","s":0}],"on":[{"t":"カ","s":1}],"vocab":[{"w":"花","r":"はな","g":"ｆlower","ex":"あの川の近くに白い花がたくさんあります。","s":0},{"w":"花屋","r":"はなや","g":"ｆlower shop","ex":"花<ruby>屋<rt>や</rt></ruby>でアルバイトをしています。","s":0},{"w":"花火","r":"はなび","g":"fireworks","ex":"今年は花火を見ましたか。","s":0},{"w":"花びん","r":"かびん","g":"vase","ex":"母の<ruby>誕<rt>たん</rt></ruby>生日に花びんをあげました。","s":1}]},{"n":88,"k":"赤","kun":[{"t":"あか（い）","s":0},{"t":"あか","s":0}],"on":[],"vocab":[{"w":"赤い","r":"あかい","g":"red (adj.)","ex":"赤い花と白い花、どちらがすきですか。","s":0},{"w":"赤","r":"あか","g":"red (noun)","ex":"<ruby>私<rt>わたし</rt></ruby>は赤が<ruby>好<rt>す</rt></ruby>きです。","s":0},{"w":"赤ちゃん","r":"あかちゃん","g":"ｂaby","ex":"赤ちゃん、かわいいですね。（＝赤ん坊）","s":0}]},{"n":89,"k":"紙","kun":[{"t":"かみ","s":0}],"on":[],"vocab":[{"w":"紙","r":"かみ","g":"paper","ex":"すみません。紙を一<ruby>枚<rt>まい</rt></ruby>ください。","s":0},{"w":"手紙","r":"てがみ","g":"letter","ex":"外国の友だちに毎月手紙を書きます。","s":0}]},{"n":90,"k":"買","kun":[{"t":"か（います）","s":0}],"on":[],"vocab":[{"w":"買います","r":"かいます","g":"buy","ex":"今月、大きいテレビを買いました。","s":0},{"w":"買い物","r":"かいもの","g":"shopping","ex":"母は買い<ruby>物<rt>の</rt></ruby>に行きました。","s":0}]},{"n":91,"k":"朝","kun":[{"t":"あさ","s":0}],"on":[],"vocab":[{"w":"朝","r":"あさ","g":"morning","ex":"朝は天気がよかったです。","s":0},{"w":"毎朝","r":"まいあさ","g":"every morning","ex":"毎朝、花に水をあげます。","s":0},{"w":"今朝","r":"けさ","g":"this morning","ex":"今朝は雨でした。","s":0}]},{"n":92,"k":"昼","kun":[{"t":"ひる","s":0}],"on":[],"vocab":[{"w":"昼","r":"ひる","g":"noon","ex":"あしたの昼に電話します。","s":0},{"w":"昼ごはん","r":"ひるごはん","g":"lunch","ex":"毎日十二時に昼ごはんを食べます。","s":0},{"w":"昼間","r":"ひるま","g":"daytime","ex":"母は昼間、うちにいません。","s":1}]},{"n":93,"k":"夕","kun":[{"t":"ゆう","s":0}],"on":[],"vocab":[{"w":"夕方","r":"ゆうがた","g":"evening","ex":"今日の夕<ruby>方<rt>がた</rt></ruby>に<ruby>図<rt>と</rt></ruby>書<ruby>館<rt>かん</rt></ruby>に行きます。","s":0},{"w":"夕飯","r":"ゆうはん","g":"dinner; supper","ex":"夕飯は何時ですか。","s":1}]},{"n":94,"k":"夜","kun":[{"t":"よる","s":0}],"on":[{"t":"ヤ","s":1}],"vocab":[{"w":"夜","r":"よる","g":"night","ex":"きのうの夜は何時に<ruby>寝<rt>ね</rt></ruby>ましたか。","s":0},{"w":"今夜","r":"こんや","g":"tonight","ex":"今夜いっしょに<ruby>飲<rt>の</rt></ruby>みに行きませんか。","s":1}]},{"n":95,"k":"私","kun":[{"t":"わたし","s":0},{"t":"わたくし","s":0}],"on":[],"vocab":[{"w":"私","r":"わたしわたくし[formal]","g":"I: I","ex":"私は今日時間があります。私は田中と申します。","s":0}]},{"n":96,"k":"家","kun":[{"t":"いえ","s":0}],"on":[{"t":"カ","s":0}],"vocab":[{"w":"家","r":"いえ","g":"house","ex":"私の家は<ruby>六<rt>ろっ</rt></ruby><ruby>本<rt>ぽん</rt></ruby><ruby>木<rt>ぎ</rt></ruby>にあります。","s":0},{"w":"家族","r":"かぞく","g":"family","ex":"私は六人家族です。","s":0}]},{"n":97,"k":"会","kun":[{"t":"あ（います）","s":0}],"on":[{"t":"カイ","s":0}],"vocab":[{"w":"会います","r":"あいます","g":"see (a person)","ex":"<ruby>明<rt>あし</rt></ruby><ruby>日<rt>した</rt></ruby>、友だちに会います。","s":0},{"w":"会話","r":"かいわ","g":"conversation","ex":"会話が上手になりたいです。","s":1},{"w":"会議","r":"かいぎ","g":"meeting","ex":"今日の会<ruby>議<rt>ぎ</rt></ruby>は午後二時からです。出ますか。","s":1}]},{"n":98,"k":"社","kun":[],"on":[{"t":"シャ （＝company）","s":0}],"vocab":[{"w":"会社","r":"かいしゃ","g":"company","ex":"土<ruby>曜<rt>よう</rt></ruby>日も会社に行きます。","s":0},{"w":"社会","r":"しゃかい","g":"society","ex":"日本の社会について学びたいです。","s":1},{"w":"社長","r":"しゃちょう","g":"company president","ex":"社長は今、出かけています。","s":1}]},{"n":99,"k":"店","kun":[{"t":"みせ","s":0}],"on":[{"t":"テン","s":1}],"vocab":[{"w":"店","r":"みせ","g":"store; shop","ex":"この店で本を買いました。","s":0},{"w":"店員","r":"てんいん","g":"salesclerk; shop assistant","ex":"あの店の店<ruby>員<rt>いん</rt></ruby>はきれいです。","s":1}]},{"n":100,"k":"飲","kun":[{"t":"の（みます）","s":0}],"on":[],"vocab":[{"w":"飲みます","r":"のみます","g":"drink","ex":"コーヒーを飲みに行きませんか。","s":0}]},{"n":101,"k":"多","kun":[{"t":"おお（い）","s":0}],"on":[],"vocab":[{"w":"多い","r":"おおい","g":"a lot of","ex":"東<ruby>京<rt>きょう</rt></ruby>は車が多いです。","s":0}]},{"n":102,"k":"少","kun":[{"t":"すこ（し）","s":0},{"t":"すく（ない）","s":0}],"on":[{"t":"ショウ","s":1}],"vocab":[{"w":"少し","r":"すこし","g":"a little","ex":"少し＋[verb]：少しビールを飲みました。少し＋[adj.]：このシャツは少し大きいです。","s":0},{"w":"少ない","r":"すくない","g":"not many/much","ex":"私の家の近くは店が少ないです。","s":0},{"w":"少々","r":"しょうしょう","g":"a little [formal]","ex":"少々お<ruby>待<rt>ま</rt></ruby>ちください。","s":1}]},{"n":103,"k":"古","kun":[{"t":"ふる（い）","s":0}],"on":[],"vocab":[{"w":"古い","r":"ふるい","g":"old","ex":"この電話は古いです。","s":0}]},{"n":104,"k":"新","kun":[{"t":"あたら（しい）","s":0}],"on":[{"t":"シン","s":0}],"vocab":[{"w":"新しい","r":"あたらしい","g":"new","ex":"先月デパートで新しいバッグを買いました。","s":0},{"w":"新聞","r":"しんぶん","g":"newspaper","ex":"これは日本語の新聞です。","s":0}]},{"n":105,"k":"広","kun":[{"t":"ひろ（い）","s":0}],"on":[],"vocab":[{"w":"広い","r":"ひろい","g":"spacious; wide","ex":"母の家はとても広いです。学校の前の<ruby>道<rt>みち</rt></ruby>は広いです。","s":0}]},{"n":106,"k":"安","kun":[{"t":"やす（い）","s":0}],"on":[{"t":"アン (＝cheap; inexpensive; peacefulness)","s":1}],"vocab":[{"w":"安い","r":"やすい","g":"inexpensive","ex":"この車は安いです。","s":0},{"w":"安心します","r":"あんしんします","g":"feel relieved","ex":"父から電話をもらって、安<ruby>心<rt>しん</rt></ruby>しました。","s":1}]},{"n":107,"k":"立","kun":[{"t":"た（ちます）","s":0}],"on":[],"vocab":[{"w":"立ちます","r":"たちます","g":"stand","ex":"男の人がコンビニの前に立っています。","s":0}]},{"n":108,"k":"知","kun":[{"t":"し（ります）","s":0}],"on":[],"vocab":[{"w":"知ります","r":"しります","g":"know","ex":"あの女の人を知っていますか。","s":0}]},{"n":109,"k":"言","kun":[{"t":"い（います）","s":0},{"t":"こと","s":0}],"on":[{"t":"ゴン","s":1}],"vocab":[{"w":"言います","r":"いいます","g":"say; tell","ex":"山中さんは明日会社に来ると言いました。じゃ、<ruby>大<rt>おお</rt></ruby><ruby>川<rt>かわ</rt></ruby>さんに言います。","s":0},{"w":"言葉","r":"ことば","g":"word; language","ex":"その言<ruby>葉<rt>ば</rt></ruby>を知っていますか。","s":0},{"w":"伝言","r":"でんごん","g":"message","ex":"<ruby>伝<rt>でん</rt></ruby>言をおねがいします。","s":1}]},{"n":110,"k":"思","kun":[{"t":"おも（います）","s":0}],"on":[],"vocab":[{"w":"思います","r":"おもいます","g":"think","ex":"日本の食べ<ruby>物<rt>もの</rt></ruby>はおいしいと思います。","s":0},{"w":"思い出します","r":"おもいだします","g":"recall; remember","ex":"あっ、思い出しました。","s":1}]},{"n":111,"k":"歩","kun":[{"t":"ある（きます）","s":0}],"on":[{"t":"ホ","s":1}],"vocab":[{"w":"歩きます","r":"あるきます","g":"walk","ex":"きのう会社まで歩いて行きました。","s":0},{"w":"散歩します","r":"さんぽします","g":"take a walk","ex":"毎朝、この近くを三十分<ruby>散<rt>さん</rt></ruby>歩します。","s":1}]},{"n":112,"k":"走","kun":[{"t":"はし（ります）","s":0}],"on":[],"vocab":[{"w":"走ります","r":"はしります","g":"run","ex":"時間がありませんから、走りましょう。","s":0}]},{"n":113,"k":"住","kun":[{"t":"す（みます）","s":0}],"on":[{"t":"ジュウ","s":1}],"vocab":[{"w":"住みます","r":"すみます","g":"live; inhabit","ex":"私は会社の近くに住んでいます。","s":0},{"w":"住所","r":"じゅうしょ","g":"address","ex":"ここに、<ruby>住<rt>し</rt></ruby><ruby>所<rt>しょ</rt></ruby>と名前を書いてください。","s":1}]},{"n":114,"k":"空","kun":[{"t":"そら","s":0},{"t":"あ（きます）","s":1}],"on":[{"t":"クウ","s":1}],"vocab":[{"w":"空","r":"そら","g":"sky","ex":"今日は空がきれいですね。","s":0},{"w":"空きます","r":"あきます","g":"be vacant; be unoccupied","ex":"今お手<ruby>洗<rt>あら</rt></ruby>いは空いていますか。","s":1},{"w":"空気","r":"くうき","g":"air","ex":"山の空気はおいしいです。","s":1},{"w":"空港","r":"くうこう","g":"airport","ex":"その空<ruby>港<rt>こう</rt></ruby>は、広くて新しいです。","s":1}]},{"n":115,"k":"週","kun":[],"on":[{"t":"シュウ","s":0}],"vocab":[{"w":"週","r":"しゅう","g":"week","ex":"その週は、日本にいませんでした。","s":0},{"w":"来週","r":"らいしゅう","g":"next week","ex":"来週私の家に来てください。","s":0},{"w":"今週","r":"こんしゅう","g":"this week","ex":"今週は雨が多かったです。","s":0},{"w":"二週間","r":"にしゅうかん","g":"two weeks","ex":"二週間会社を休みました。","s":0}]},{"n":116,"k":"魚","kun":[{"t":"さかな；","s":0}],"on":[],"vocab":[{"w":"魚","r":"さかな","g":"fish","ex":"魚<ruby>料<rt>りょう</rt></ruby><ruby>理<rt>り</rt></ruby>を食べました。","s":0},{"w":"魚屋","r":"さかなや","g":"fish store","ex":"魚<ruby>屋<rt>や</rt></ruby>は花<ruby>屋<rt>や</rt></ruby>のとなりです。","s":0}]},{"n":117,"k":"耳","kun":[{"t":"みみ；","s":0}],"on":[],"vocab":[{"w":"耳","r":"みみ","g":"ear","ex":"うさぎ(rabbit)は耳が長いです。","s":0}]},{"n":118,"k":"銀","kun":[],"on":[{"t":"ギン；","s":0}],"vocab":[{"w":"銀","r":"ぎん","g":"silver","ex":"銀のスプーンを買いました。","s":0},{"w":"銀行","r":"ぎんこう","g":"bank","ex":"銀行は三時までです。","s":0}]},{"n":119,"k":"道","kun":[{"t":"みち","s":0}],"on":[{"t":"ドウ","s":1}],"vocab":[{"w":"道","r":"みち","g":"road; street","ex":"家の前の道は広いです。","s":0},{"w":"水道","r":"すいどう","g":"waterworks; tap water","ex":"水道の水はおいしくないです。","s":1}]},{"n":120,"k":"駅","kun":[],"on":[{"t":"エキ","s":0}],"vocab":[{"w":"駅","r":"えき","g":"station","ex":"私の家は駅から歩いて十分です。","s":0}]}];
+const STROKES = {"1":{"paths":["M54.5,20c0.37,2.12,0.23,4.03-0.22,6.27C51.68,39.48,38.25,72.25,16.5,87.25","M46,54.25c6.12,6,25.51,22.24,35.52,29.72c3.66,2.73,6.94,4.64,11.48,5.53"],"nums":[]},"2":{"paths":["M31.5,24.5c1.12,1.12,1.74,2.75,1.74,4.75c0,1.6-0.16,38.11-0.09,53.5c0.02,3.82,0.05,6.35,0.09,6.75","M33.48,26c0.8-0.05,37.67-3.01,40.77-3.25c3.19-0.25,5,1.75,5,4.25c0,4-0.22,40.84-0.23,56c0,3.48,0,5.72,0,6","M34.22,55.25c7.78-0.5,35.9-2.5,44.06-2.75","M34.23,86.5c10.52-0.75,34.15-2.12,43.81-2.25"],"nums":[]},"3":{"paths":["M11,54.25c3.19,0.62,6.25,0.75,9.73,0.5c20.64-1.5,50.39-5.12,68.58-5.24c3.6-0.02,5.77,0.24,7.57,0.49"],"nums":[]},"4":{"paths":["M25.25,32.4c1.77,0.37,4.78,0.56,6.55,0.37c10.82-1.15,28.82-3.4,41.24-3.76c2.95-0.09,4.73,0.18,6.21,0.36","M12,80.75c2.37,0.5,6.73,0.67,9.09,0.5c23.79-1.75,45.04-4.12,67.49-4.74c3.95-0.11,6.32,0.24,8.3,0.49"],"nums":[]},"5":{"paths":["M27.5,23.65c3.09,0.73,6.29,0.36,9.4,0.06c10.2-1,27-2.94,38.97-3.57c3.06-0.16,6.09-0.2,9.14,0.23","M28.75,55.14c3.13,0.76,6.46,0.43,9.64,0.2c10.03-0.72,23.97-2.63,34.73-3.12c2.7-0.12,5.45-0.16,8.13,0.3","M13,87.83c3.94,1.01,7.72,0.96,11.75,0.72c18.41-1.07,41.27-3.39,61.12-4.07c3.63-0.13,7.2-0.1,10.75,0.78"],"nums":[]},"6":{"paths":["M14.5,31.48c1.51,1.51,2.25,3.27,2.53,5.2c1.14,7.9,2.61,25.18,4.39,40.83c0.29,2.55,0.34,3.81,0.64,6.24","M17.85,34.04c21.65-1.92,51.52-3.92,67.82-4.3c4.85-0.11,6.31,2.62,6.04,5.38c-0.9,9.02-4.17,28.29-6.41,39.62c-0.49,2.49-0.94,4.6-1.3,6.13","M40.5,36c0.08,0.64,0.12,1.65-0.16,2.57c-2.22,7.3-5.1,14.55-13.35,22.68","M59.75,34.25c0.8,1.05,1.44,2.29,1.49,3.92c0.11,3.62,0.05,7.05,0.05,9.89c0,6.94,0.71,7.54,9.47,7.54c4.99,0,8.86-0.72,10.25-1.72","M22.73,79.32c13.77-0.57,43.64-1.8,61.18-2.08"],"nums":[]},"7":{"paths":["M31.75,23.15c2.8,0.67,5.54,0.42,8.36,0.12c9.3-0.99,22.18-2.4,34.14-3.21c2.49-0.17,5.04-0.33,7.5,0.2","M55.75,25.25c0.62,1.25,1.02,3.01,0.5,5c-3.12,11.88-14,44.12-19.75,59","M25.5,55.25c2.07,1.24,4.73,1.03,7,0.81c15.49-1.45,29.89-3.03,42.25-4.06c3-0.25,4.25,1.75,3.5,3.75c-2.24,5.96-6,20.75-7.75,31.5","M11.25,90.5c3.04,0.81,6.52,0.63,9.63,0.41c15.71-1.1,43.9-2.8,67.75-3.8c3.41-0.14,6.9-0.4,10.25,0.39"],"nums":[]},"8":{"paths":["M51.87,17.5c1.78,1.78,2.71,3.48,2.71,6.5c0,6.46,0.12,9.16,0.12,14.35","M13.5,42.13c3.27,0.74,7.11,0.89,9.93,0.64c21.56-1.9,41.78-5.02,61.41-5.47c4.8-0.11,7.49,0.31,11.06,1.07","M38.11,58.6c0.51,1.37,0.42,3.67-0.49,5.29C33.38,71.38,24,82.38,15.41,88.75","M70.16,59.92c9.96,8.61,18.18,18.54,23.16,28.99"],"nums":[]},"9":{"paths":["M15.5,51.75c1.82,0.5,4.38,0.88,6.96,0.5c16.91-2.45,50.92-8.12,64.44-8.74c3.02-0.14,4.84,0.24,6.35,0.49","M43,20c1.38,1.38,2.15,3.25,2.15,5.26C45.15,29.5,45,71.84,45,76c0,10.5,2.25,12.25,20.25,12.25c18.75,0,20-3.75,20-2.75"],"nums":[]},"10":{"paths":["M37.22,45c0.28,1.5,0.2,3.21-0.86,5.48c-4.23,9.02-11.48,20.4-24.1,32.02","M48,27.25c9.38,0.25,21.12,30,37.27,45.72c3.79,3.69,6.73,5.66,9.98,7.03"],"nums":[]},"11":{"paths":["M41.88,14.38c1,1.38,1.5,3.25,1.5,5.12c0,40.13-9.12,57.5-28.5,68.75","M13.5,45.75c2.88,0.85,5.78,0.05,8.58-0.66c8.47-2.14,39.88-9.79,40.92-9.84c2.5-0.12,4.75,0.5,4.25,4.75c-0.5,4.25-5.5,20.75-7,32.5c-2.23,17.46,2,19.37,18.21,19.37c13.79,0,19.01-1.07,19.27-10.12"],"nums":[]},"12":{"paths":["M11.88,50.98c3.18,0.89,6.62,0.61,9.87,0.35c19.92-1.58,45.23-4.76,63.38-5.82c3.85-0.23,7.23-0.07,11,0.56","M52.22,11.63c1.4,1.4,2.2,3.96,2.2,6.26c0,1.13-0.03,51.22-0.19,73.41c-0.03,3.96-0.06,6.83-0.08,8.08"],"nums":[]},"13":{"paths":["M34.25,16.25c1,1,1.48,2.38,1.5,4c0.38,33.62,2.38,59.38-11,73.25","M36.25,19c4.12-0.62,31.49-4.78,33.25-5c4-0.5,5.5,1.12,5.5,4.75c0,2.76-0.5,49.25-0.5,69.5c0,13-6.25,4-8.75,1.75","M37.25,38c10.25-1.5,27.25-3.75,36.25-4.5","M37,58.25c8.75-1.12,27-3.5,36.25-4"],"nums":[]},"14":{"paths":["M24.25,34c3.27,3.33,8.5,13,9.5,17.75","M83,27.25c0.5,1.38,0.22,2.74-0.5,4.25c-2.38,5-7.5,12.12-12.75,17.25","M52.5,14.25c1,1.25,1.5,3.12,1.5,5C54,69,39.62,80,21,91.5","M52.75,50c12.49,14.06,25.01,28.42,33.62,36.13c2.7,2.42,4.9,4.02,8.38,4.87"],"nums":[]},"15":{"paths":["M52.77,15.08c1.08,1.08,1.67,2.49,1.76,5.52c0.4,14.55-0.26,62.16-0.26,67.12c0,9.78-7.52,0.03-9.02-1.22","M17.5,45.75c1.75,0.62,3.73,0.43,5.25,0C25.88,44.88,36.09,41,38.59,40s4.47,1.24,3.75,3.5C39,54,28.25,69,19,74.75","M81.22,27.5c-0.22,1.25-0.72,2.25-1.52,2.97c-5.64,5.1-12.45,9.78-22.45,13.78","M57,46c8.82,10.73,19.23,21.46,28.42,27.42c2.16,1.4,4.52,3,7.08,3.58"],"nums":[]},"16":{"paths":["M19.5,39.86c2.45,0.57,5.23,0.8,8.04,0.57C40.75,39.38,63,36.5,79.78,36.15c2.8-0.06,4.54,0.1,7.34,0.5","M51.75,10.5c1.19,1.19,2,3,2,5c0,8.65,0,55.15-0.14,74.75c-0.03,4.19-0.07,7.15-0.11,8.25","M50.75,39.5c0,1.12-0.61,2.44-1.42,3.95C41.75,57.5,26.7,73.93,15.75,80.25","M54.5,39c4.62,6,23,25.75,31.76,34.61c2.27,2.29,4.61,4.39,7.49,5.64"],"nums":[]},"17":{"paths":["M51.75,11.88c0.25,1.52-0.22,3.57-0.8,4.84C47.73,23.79,33.13,47.1,14.5,58","M52.25,18.25c9.5,7.5,34.14,30.88,37.21,32.67c3.12,1.82,4.14,2.66,5.54,2.83","M34.02,47.08c1.69,0.65,3.85,0.36,5.6,0.21c6.91-0.6,14.33-1.69,23.99-2.64c2.07-0.2,4.1-0.4,6.15,0.12","M30.18,64.96c1.95,0.67,4.47,0.31,6.47,0.12c9.24-0.87,17.42-1.58,31.35-2.53c2.3-0.16,4.68-0.36,6.96,0.08","M51.47,48.82c0.89,0.85,0.89,3.76,0.89,4.43c0,3.64,0.27,38.71,0.22,39.82","M31,74.75c3.25,3,7.48,9.27,8.5,12","M73.01,72.11c0.24,1.14,0.11,2.46-0.54,3.51C70.38,79,66.44,83.22,63,86","M18.5,94.86c2.88,1.01,6.41,0.4,9.37,0.15c16.55-1.42,32.95-2.12,51.51-3c3.13-0.15,6.32-0.27,9.38,0.59"],"nums":[]},"18":{"paths":["M26.63,50.89c1.63,0.4,4.64,0.6,6.26,0.4C43.5,50,62.12,48,75.66,46.92c2.71-0.22,4.36,0.19,5.72,0.39","M52.17,17.37c1.17,1.17,2.02,3.13,2.02,4.64c0,10.25,0.14,61.06,0.14,63.36","M15.38,87.73c2.12,0.54,6.01,0.73,8.12,0.54C46,86.25,69,84.62,90.34,83.79c3.53-0.14,5.65,0.26,7.41,0.53"],"nums":[]},"19":{"paths":["M16.13,20.23c2.22,0.54,6.29,0.75,8.51,0.54c21.49-2.02,41.86-4.39,59.22-4.98c3.7-0.12,5.92,0.26,7.77,0.53","M52.31,21.75c0.19,1.38,0.19,2.5-0.38,3.93c-1.65,4.19-4.81,9.19-8.66,14.68","M30.75,42.82c0.96,0.96,1.64,2.45,1.72,4.19c0.41,8.74,0.96,32.92,1.18,43.74c0.05,2.48,0.08,4.12,0.1,4.5","M33.55,44.8c10.35-1.37,35.73-4.38,38.78-4.59c3.15-0.22,4.92,1.17,4.92,4.24c0,4.48-0.68,32-0.92,44.06c-0.06,3.02-0.1,5.05-0.11,5.48","M34.14,66.95c10.24-1.08,32.11-3.2,41.44-3.57","M34.97,92.87c8.78-0.87,30.53-2.12,40.06-2.39"],"nums":[]},"20":{"paths":["M70.38,10.17c-0.13,1.58-0.83,2.64-2.17,3.67c-5.71,4.41-21.46,11.91-41.57,16.82","M12.13,50.83c3.36,0.94,7.21,0.75,10.63,0.49c17.76-1.34,37.63-4.16,66.24-4.94c3.08-0.08,6.08-0.14,9.13,0.38","M54.56,25.25c1.03,1.03,2.01,3,2.01,5.18c0,0.9-0.07,46.38-0.19,63.58c-0.02,2.93-0.04,5.04-0.06,5.99"],"nums":[]},"21":{"paths":["M14.38,24.73c2.3,0.54,6.52,0.78,8.81,0.54c21.57-2.27,44.44-5.64,64.9-5.98c3.83-0.06,6.12,0.26,8.04,0.53","M51,41.5c1.45,0.7,3.19,1.43,5.19,1.74c7.31,1.14,17.05,1.94,22.64,1.5c4.64-0.37,6.38,1.08,5.17,4.73C77.88,68,72.75,78.75,63.87,90.4c-7.6,9.97-10.12,3.22-12.62,0.2","M51.75,25.5c0.5,2,0.22,3.78-0.21,5.89C48.95,43.8,34.75,73.38,13.56,87.97"],"nums":[]},"22":{"paths":["M21.75,19.8c0.91,0.91,1.47,3.23,1.5,5.45c0.2,13.9,0.03,47.69,0.03,62.5c0,2-0.03,4.99-0.03,6","M24.06,21.56c15.07-1.68,49.46-5.58,57.92-6.31c2.9-0.25,4.78,1.88,4.78,4.27c0,13.48,0,53.21,0,67.48c0,9.75-4.25,6.5-8.5,1.5","M52.25,20.75c0.88,0.88,1.5,2,1.5,3.71c0,6.76,0,27.54,0,31.04","M24.75,59.75c14.62-1.75,43-4.25,60.5-5.25"],"nums":[]},"23":{"paths":["M32.49,12c-0.12,1-0.45,1.9-1.1,2.62C28.29,18.06,22.2,22.6,12.5,28","M36.5,31.75c0.07,0.73,0.08,2.28-0.39,3.18C32.12,42.5,23.83,52.5,11,62.75","M25.57,51.75c0.9,0.9,1.23,2.25,1.23,3.26c0,0.72,0.04,24.47-0.07,35.49c-0.02,2.19-0.04,3.87-0.07,4.75","M50.5,18.45c1.44,0.35,3.81,0.52,5.23,0.35c7.14-0.8,16.01-2.43,24.49-3.06c2.38-0.18,3.83-0.06,5.02,0.11","M43.13,41.42c1.5,0.38,4.27,0.58,5.76,0.38c12.86-1.67,28.86-4.05,41.85-5.38c2.49-0.26,4.01,0.18,5.26,0.37","M71.52,41.33c1.26,1.26,1.76,2.79,1.76,5.27c0,14.56-0.26,38.66-0.26,43.62c0,8.03-7.21-0.5-8.71-1.75"],"nums":[]},"24":{"paths":["M25.54,28.33c1.61,0.39,4.58,0.53,6.19,0.39c16.32-1.46,27.01-3.46,43.69-3.67c2.69-0.03,4.31,0.18,5.65,0.38","M30.12,37.62c2.85,2.07,7.16,7.91,7.88,11.12","M74.52,33c0.08,0.98-0.11,1.9-0.58,2.77c-1.33,3.04-4.7,7.77-9.06,10.86","M16.62,57c2.28,0.5,4.9,0.74,8.42,0.5c14.81-1,39.08-3.5,58.03-4.25c3.54-0.14,6.33,0.25,8.55,0.5","M51.67,10.75c1.33,1,2.18,2.75,2.18,4.5c0,0.9,0.06,58.96-0.17,78c-0.03,2.77-0.07,4.71-0.1,5.5","M49.75,56.5c0,1.5-0.44,2.48-0.82,3.11C42.37,70.49,29,83.75,15.75,90.5","M55,56.25c4.38,3.88,19.75,19,29.73,26.28c2.82,2.06,6.52,4.5,10.02,5.22"],"nums":[]},"25":{"paths":["M35,16.5c0.25,1.75,0.25,4.25-0.88,6.8C28.91,35.01,22.37,46.02,10.5,60.29","M26.28,42.5c0.72,1.25,1.26,3.48,1.26,4.75c0,12.75-0.07,29.88-0.26,42.25c-0.02,1.54-0.04,2.97-0.04,4.25","M37.65,38.83c2.45,0.97,5.18,0.75,7.73,0.54c11.76-0.97,24.94-3.35,37.49-4.01c2.65-0.14,5.39-0.22,7.99,0.39","M61.43,14c0.82,0.75,1.87,2.12,1.87,3.7c0,8.8,0.05,53.72-0.12,72.05c-0.03,2.88-0.06,4.91-0.08,5.75","M62.43,38.32c0,2.18-1.1,4.31-1.9,6.04C54.57,57.4,44.96,71.84,35,78.75","M64.12,38.08c4.45,8.37,16.21,25.33,24.99,33.19c1.96,1.76,4.35,4.18,6.9,5"],"nums":[]},"26":{"paths":["M32.5,15.46c0.96,0.96,1.18,2.1,1.18,3.52c0,1.12,0.07,27.43-0.02,39.27c-0.02,3.12-0.02,5.21,0.02,5.5","M34.65,17.15c9.23-1.27,22.23-2.65,31.1-3.65c2.99-0.34,4.26,1.01,4.26,3.55c0,2.5-0.1,28.08-0.14,38.96c-0.01,2.91-0.02,4.75-0.02,4.79","M34.84,31.1c7.28-0.6,25.03-2.98,33.9-3.38","M34.86,44.63C43.38,44,59,42.12,68.6,41.51","M34.71,59.66C44.5,59,58.38,57.5,68.45,57.03","M41.99,66.75c0.26,1.5,0.01,2.99-0.41,4.04c-2.7,6.83-13.83,20.83-28.41,27.87","M54.49,61.37c1.07,1.07,1.33,2.59,1.38,4.43c0.2,8.19,0.04,6.2,0.04,18.2c0,10.12,1.23,11.53,18.54,11.53c18.81,0,19.81-1.53,19.81-10.12"],"nums":[]},"27":{"paths":["M49.42,14.25c0.1,1.11-0.11,2.93-0.71,4.47C44.5,29.5,32,47.25,11.5,61.75","M50.66,18.99c6.1,7.28,32.37,31.03,39.1,36.36c2.28,1.81,5.21,2.58,7.49,3.09","M39.23,50.26c1.27,0.24,2.64,0.37,4.13,0.18c5.39-0.68,11.02-1.69,15.86-2.31c1.8-0.23,3.66-0.38,4.8-0.08","M33.25,67.75c2.12,0.38,3.57,0.61,6,0.25c6.31-0.93,18.5-3.25,25.24-4.44C68.48,62.85,70,65,68,68.75C63.33,77.5,58.75,85,53,94.5"],"nums":[]},"28":{"paths":["M19.38,48.25c1.49,0.51,5.03,0.89,7.6,0.49C41.12,46.5,63,43,77.19,42.44c2.7-0.11,4.87-0.06,7.31,0.33","M49.5,18c0.88,2.12,1.03,4.16,0.99,6.32C50,57,37.75,81.12,18,91.75","M49.5,46c9,10.5,28.5,36.25,37.49,43.28c3.06,2.39,5.62,3.75,7.01,3.97"],"nums":[]},"29":{"paths":["M54.71,18.37c1.4,1.4,2.26,3.13,2.26,5.77c0,14.56-0.26,54.91-0.26,59.87c0,11.25-7.21,1.5-8.71,0.25","M31.95,47.68c0.17,0.82,0.1,1.72-0.34,2.9C29.5,56.38,24.38,66.25,16.75,73","M80.96,47.12C86.62,52,95.25,64.62,97,72"],"nums":[]},"30":{"paths":["M52.31,15.88c1.15,1.15,2.01,3.12,2.01,5.12c0,0.82-0.22,63.62-0.25,64.63","M58,44.75c7-0.62,14.25-2.5,17.75-3c1.38-0.2,3.5-0.38,4.75,0","M13.38,88.28c3.6,1.15,7.45,0.62,11.13,0.34c16.23-1.23,41.16-2.66,60.24-2.92c3.65-0.05,7.47-0.32,11,0.82"],"nums":[]},"31":{"paths":["M13.25,22.5c0.94,0.23,5.18,0.96,7.74,0.75c17.87-1.5,46.54-4.75,66.38-4.75c2.92,0,6.42,0.75,7.88,1.25","M52.97,23.25c0.93,1.07,1.56,2.75,1.56,5.3c0,8.65-0.2,39.42-0.27,57.2c-0.02,3.86-0.02,5.89-0.02,8.25","M67.83,37.17C72.75,39.5,79.88,47.62,82,52.12"],"nums":[]},"32":{"paths":["M19.89,36.87c1,1,1.74,2.25,2.01,3.65c1.13,5.71,2.58,13.06,4.17,22.97c0.27,1.68,0.55,4.43,0.83,6.26","M23.33,39.51C37.12,37.62,70.88,34,84,33.24c4.38-0.25,6,1.14,5.12,4.42c-1.53,5.7-5.61,20.18-6.12,22.09","M27.74,64.84C40.12,63.62,61.86,62.2,79,60.77c2.36-0.2,5.75-0.27,7.25-0.27","M52.5,11.5c1.44,1.44,2.25,3.5,2.25,5.06c0,0.9,0.06,56.6-0.15,76.69c-0.03,3.3-0.07,5.6-0.1,6.5"],"nums":[]},"33":{"paths":["M53.5,21.5c0.62,1.12,0.69,2.23,0.25,4C49.62,42,39.5,61,25.25,74.25","M13,42.15c1.9,0.56,5.9,0.52,7.79,0.34c23.41-2.24,49.76-5.74,67.67-6.3c3.24-0.1,6.45,0.31,9.17,0.81","M41.75,66.5c0.75,0.75,1.35,1.93,1.54,2.95c0.94,5,2.38,16.66,3.07,22.76c0.24,2.15,0.39,2.8,0.39,3.54","M43.25,68c5.25-0.5,29.75-3.25,37-3.75c1.75-0.12,3.24,1.52,3,2.75c-1,5.12-3.38,18-4.5,23.25","M47,93.25c5.79-0.2,19.51-1.58,28.25-2.23c2.21-0.17,4.18-0.27,5.75-0.27"],"nums":[]},"34":{"paths":["M20.75,40.17c2.95,0.49,5.68,0.29,8.64-0.05c14.5-1.68,29.75-4.47,47.22-5.96c2.83-0.24,5.87-0.58,8.64,0.26","M55.48,12.5c0.27,1.57,0.21,4.18-0.29,5.93C46.59,48.64,32.07,74.14,11.25,91","M43.25,64.59c1.25,0.29,2.38,0.29,3.86,0.17c4.86-0.37,17.91-2.17,26.92-3.77c1.88-0.33,3.97-0.5,5.97-0.11","M58.54,66.75c1.04,1.04,1.91,2.62,1.91,4.03c0,6.84,0.04,13.22,0.04,18.72","M28.5,92.25c2.76,0.84,5.92,0.51,8.75,0.34c14.54-0.9,32.08-2.65,48.13-3.26c3.25-0.12,6.38-0.17,9.49,0.93"],"nums":[]},"35":{"paths":["M52.49,15.5c1.38,1.38,2.26,3.5,2.26,5.75c0,0.75-0.22,58.3-0.25,59.25","M21.49,54.5c0.88,0.88,1.39,2.25,1.26,3.75c-0.58,6.99-1,16-2.5,23c-0.7,3.26,0.11,4,2,3.75c17-2.25,47.12-5.12,65.5-6","M89.24,49c0.94,0.94,1.64,2.38,1.51,4.25c-0.25,3.68-1.83,20.3-2.55,28.77c-0.22,2.64-0.39,4.51-0.45,4.98"],"nums":[]},"36":{"paths":["M27.22,25.68c0.91,1.57,1.18,3.45,1.19,5.37C28.5,43.5,28.5,69,17.39,84.15","M53.75,23.63c0.94,0.94,1.41,2.37,1.41,3.9c0,0.58-0.01,28.48-0.08,41.71c-0.02,3.31-0.04,5.74-0.06,6.63","M85.56,15.63c1.09,1.09,1.76,2.62,1.76,4.25c0,0.74,0.23,46.86,0.09,66.12c-0.03,4.31-0.06,7.61-0.09,8.63"],"nums":[]},"37":{"paths":["M55,13c0.38,1.5,0,3.25-0.57,4.29C51.32,22.93,46,31.12,36.81,40.22","M25.5,40.47c1.14,1.14,1.63,2.81,1.63,4.63c0,1.55,0.95,32.47,1.32,47.14c0.06,2.58,0.13,4.66,0.18,6","M28.27,43.98c13.98-1.73,39.08-4.47,49.67-5.48c5.19-0.5,7.37,0.76,7.06,5.38c-0.62,9.12-2.09,30.3-3.29,46.88c-0.17,2.42-0.33,4.65-0.46,6.57","M29.13,67.44C42.25,66,72.38,63.62,82.57,63.4","M29.69,94.49C43,93.75,66.62,92,80.19,91.41"],"nums":[]},"38":{"paths":["M20.5,33.5c1.93,0.62,4.91,1.07,8.1,0.75C42.43,32.88,66,30.75,79.64,30c3.2-0.18,7.22,0.25,9.23,0.5","M52.1,11.12c1.25,1.25,2.05,3.23,2.05,4.99c0,0.84,0,57.16-0.02,76.76c-0.01,3.96-0.01,6.42-0.02,6.62","M51.75,33.5c0,1-0.41,2.22-1.29,3.88C43.62,50.25,30.12,65.5,13.25,75.5","M54.75,35.5c4.92,5.74,23.48,23.33,32.85,31.27c2.58,2.18,5.16,4.41,8.52,5.23","M33.88,73.92c1.5,0.46,2.74,0.75,5.3,0.59c9.95-0.63,21.2-2.13,27.96-2.95c1.93-0.23,3.62-0.31,6-0.02"],"nums":[]},"39":{"paths":["M33.28,19.04c1.84,0.71,3.7,0.86,5.4,0.63c4.95-0.67,27.95-4.58,29.86-4.92c3.46-0.62,4.06,1.36,2.11,3.58c-1.95,2.22-11.41,13.17-16.35,17.19","M52.48,37.74c6.42,2.97,11.75,30.73,5.24,52.57c-2.8,9.38-8.09,2.96-10.47,0.99","M12.25,51.48c3.75,1.14,8.79,1.03,12.48,0.49c16.77-2.47,42.86-5.84,58.53-6.75c4.26-0.25,9.11-0.34,13.11,0.57"],"nums":[]},"40":{"paths":["M26.5,14.25c0.88,0.88,1.56,1.99,1.73,2.98c0.84,4.77,2.47,16.75,3.34,26.04c0.18,1.95,0.37,2.37,0.55,4.23","M29,15.95c11.38-1.45,41.21-4.57,49.56-4.71c3.9-0.07,5.44,1.51,4.91,5.29c-0.45,3.21-3.15,15.19-4.94,22.23c-0.41,1.62-0.79,2.99-1.4,4.19","M54,15.97c0.77,0.77,1,1.91,1,2.79c0.02,6.32,0.2,22,0.2,22.75","M30.98,30.82C45,29.12,57.12,28,80.53,26.34","M32.87,44.74c11.38-1.24,28.38-2.99,44.14-3.7","M19.98,60.98c2.15,0.67,4.58,0.78,6.77,0.53c13.46-1.53,42.24-5.66,51.88-6.86c5.26-0.66,6.86,1.04,5.72,6.27c-1.92,8.83-9,27.39-15.66,33.19c-5.11,4.45-7.44,2.14-9.69-0.86","M53.22,46.43c0.28,1.32,0.29,3.04-0.2,4.57C49.12,63.12,38,81.25,17.14,92.06"],"nums":[]},"41":{"paths":["M53.21,18.37c0.54,2.13,0.26,3.41-0.25,5.25C50.38,33,42.62,52.75,35.75,64c-1.39,2.27-1,3.5,1,3.5c11.63,0,28.46,7.48,38.83,16.41c2.56,2.21,4.68,4.51,6.17,6.84","M69.62,42.18c0.5,1.7,0.63,3.57-0.01,5.93C65.93,61.8,54.61,81.6,27,91.75","M13.88,50.43c3.48,1.39,7.26,0.85,10.88,0.53c19.52-1.7,42.04-4.08,60.61-4.63c3.66-0.11,7.21-0.1,10.62,1.42"],"nums":[]},"42":{"paths":["M38.49,18.25c0.39,1.38,0.07,2.89-0.59,4.16C32,33.91,26.32,39.13,18.75,45.62","M69.38,19.5c7.25,4,14.29,9.68,18.88,15.5","M67.7,39.68c0.55,1.57,0.31,3.8-0.42,5.92C60.63,64.87,48,80.25,23,90.25","M34.25,47c4.83,0,29,25.38,45.99,37.02c3.54,2.43,7.39,4.55,11.51,5.77"],"nums":[]},"43":{"paths":["M34.82,19.37c1.14,1.02,1.72,3.42,1.41,6.09c-1.46,12.62-8.22,32.3-13.04,44.1c-1.47,3.6-0.44,5.27,3.63,5.2c11.37-0.18,27.52,2.13,40.68,7.24c4.98,1.93,9.54,4.26,13.25,7.01","M37.32,22.07c4.81,0.56,13.81-1.32,39.18-6.07c4-0.75,5.92,0.77,5.5,4.25c-2.25,18.62-7,49-16.06,69.18c-3.36,7.49-9.86,1.68-11.42,0","M49,28.5c3.88,1.98,10.03,8.16,11,11.25","M45.25,57.62c3.79,1.96,9.8,8.07,10.75,11.12","M9.88,51.45c2.21,0.63,6.26,0.87,8.46,0.63C46.77,49,67.12,47,90.65,46.07c3.68-0.15,5.89,0.3,7.72,0.61"],"nums":[]},"44":{"paths":["M17.88,37.23c2.13,0.54,5.78,0.58,7.89,0.29c17.48-2.39,35.98-4.39,54.65-5.48c3.54-0.21,5.68,0.01,7.46,0.28","M48.22,14.14c0.53,2.11,0.53,4.3,0.31,6.73C47,38,33,72.5,15.5,85.25","M42.66,54.86c1.09,0.27,2.51,0.28,3.59,0.14c6.88-0.88,16.62-3.25,22.43-4.88c3.45-0.97,4.6,1.45,3.11,4.55C66.5,65.62,48.12,87.75,24,96.5","M41.25,63.5c5.15,0.45,27.5,18.62,40.93,26.36c3.2,1.84,6.65,3.76,10.32,4.39"],"nums":[]},"45":{"paths":["M37.51,21c0.07,0.62,0.15,1.61-0.14,2.49C35.25,29.88,31.62,37.38,24.5,45","M38.13,32.04c1.5,0.09,3.95-0.16,4.64-0.22c6.48-0.57,20.36-1.82,27.82-2.94c1.65-0.25,3.66-0.13,5.16,0.27","M52.81,12.38c1.28,1.28,2.01,3.12,2.01,4.75c0,0.75-0.05,31.92-0.07,32.87","M15.88,53.26c3.42,0.98,7.15,0.5,10.62,0.22c15.99-1.3,38.99-3.55,59-4.4c2.94-0.13,5.84-0.03,8.75,0.47","M45.18,55.68c0.32,1.45,0.15,2.48-0.15,3.85C43.24,67.65,35,86.62,20,96.38","M60.49,53.62c1.07,1.07,1.38,2.71,1.38,4.98c0,7.78-0.22,14.88-0.22,21.89c0,15.14,1.1,16.04,15.85,16.04c14.62,0,15.64-1.78,15.64-11.29"],"nums":[]},"46":{"paths":["M31.26,25.89c0.36,1.36,0.35,2.65-0.05,3.79c-2.34,6.69-7.24,17.22-14.96,24.19","M31.13,40.67c2.37,0.33,4.03,0.07,5.64-0.12c9.5-1.1,25.15-4.12,35.35-5.83c2.51-0.42,4.86-0.73,7.38-0.33","M52.31,12.63c1.28,1.28,2.01,3.12,2.01,5.23c0,4.01,0,65.14,0,69.77","M29.38,64.03c2.64,0.67,5.38,0.31,8.04-0.02C49.45,62.51,62.16,61,72.5,59.86c2.38-0.26,4.99-0.76,7.38-0.23","M15.75,90.25c3.04,0.75,6.21,0.94,8.4,0.8C40.62,90,68.12,86.5,83.3,85.75c3.63-0.18,7.68,0,10.07,0.73"],"nums":[]},"47":{"paths":["M29.5,17.25c3.5,3,6.5,7.25,7.75,9.75","M49,12c1.25,2,4.75,8.25,5.25,11.5","M75,11c0.25,1.75-0.12,2.75-0.75,4.25c-1.29,3.1-4.25,7.38-6.5,9.75","M21.25,33.75c-0.12,4.75-2,12.5-3.75,16.25","M23.5,36.5c17-1.62,42.38-5.5,60-5.75c9.5-0.13,4.12,5.12,0,9","M37.25,46.5c1,0.25,3.75,0.25,5.5-0.25s18.25-4,20-4s2.75,0.75,1,2.25S54.5,53.5,53,54.75","M50.75,55.75c4,8.75,7.18,24.67,1.75,38c-2.75,6.75-7.75,1.25-9.75-2","M15.75,67.75c1.75,1,4.64,1.36,7.5,1c15.88-2,44.43-6.25,61.37-5.5c2.5,0.11,4.72,0.25,6.39,1"],"nums":[]},"48":{"paths":["M11.53,40.68c1.1,0.32,2.6,0.45,4.53,0.32c5.4-0.35,16.57-3,23.14-4.04c1.25-0.2,2.3-0.18,3.07,0","M28.99,17.25c1.07,1.07,1.76,3.25,1.76,5.25c0,0.77-0.03,48.09-0.18,65.25c-0.03,3.03-0.05,5.16-0.07,6","M30.25,40.75c0,1.25-0.49,2.66-0.96,3.77C25.28,53.91,20.88,62.25,15,70","M33.75,51.25c2.75,1.5,6,5.25,7.25,7.75","M66.39,15.5c0.99,0.99,1.38,1.88,1.38,3.62c0,4.25-0.02,7.62-0.08,10.41","M48.12,31.71c2.3,0.29,3.9,0.44,6.09,0.2c10.28-1.16,20.32-2.66,32.45-3.53c2.35-0.17,4.03-0.01,5.33,0.32","M59.24,38.93c0.2,0.53,0.06,2.27-0.4,3.14C57,45.5,53.75,49.5,50,52.5","M79.27,38.5c4.34,3.07,8.73,8.68,10.9,12.41","M79.15,49.18c0.35,1.32,0.17,2.62-0.54,4.18C72.25,67.25,58.75,83.25,44,91.25","M55.95,55.88c6.3,3.37,21.64,22.12,31.45,30.33c2.64,2.21,5.07,4.15,8.6,4.44"],"nums":[]},"49":{"paths":["M32.5,13.75c0.23,2.1-0.19,3.81-0.8,5.66c-3.95,11.84-9.67,23.37-20.45,37.34","M26.76,36.5c1.24,1.5,1.54,3.04,1.54,5.5c0,9.46-0.13,30.79-0.17,44.62c-0.01,2.6-0.01,4.94-0.01,6.88","M38.88,26.64c1.74,0.5,4.68,0.67,6.41,0.5c13.21-1.27,33.84-4.77,46.26-5.86c2.88-0.25,4.63,0.24,6.08,0.49","M40.87,44c0.75,0.75,1.26,1.62,1.36,2.21c0.67,4.06,1.44,10.16,2.25,16.3c0.27,2.04,0.26,2.01,0.47,3.75","M43.27,45.6c6.28-1.17,15.14-2.97,19.73-3.72c3.13-0.51,4.4,0.31,3.68,3.51c-0.86,3.86-2.49,10.33-3.28,14.14","M45.59,63.17c3.71-0.39,9.45-1.24,14.45-1.85c1.89-0.23,3.82-0.47,5.75-0.69","M83.25,24.75c1,1,1.74,2.18,1.81,4.99c0.33,13.52-0.21,56.44-0.21,61.04c0,10.71-6.35,2.71-9.18-0.77"],"nums":[]},"50":{"paths":["M16,29.84c0.75,0.66,1.21,1.62,1.21,3.07c0,1.18-0.16,30.08-0.21,40.85c-0.01,2.42-0.02,3.95-0.02,4.08","M17.78,30.74c4.65-0.63,16.12-2.07,17.6-2.25c1.52-0.18,3,1.5,2.88,2.57c-0.24,2.17-0.36,24.9-0.35,40.79c0,1.63-0.12,3.35-0.12,4.43","M18.75,52c4.5-0.75,13.5-2.12,18.22-2.35","M17.8,74.52c6.2-0.92,11.45-1.89,18.94-2.7","M51.44,29.03c1.37,0.44,3.63,0.34,5,0.19c9.79-1.09,16.34-2.34,25.62-3.08c2.27-0.18,3.9-0.04,5.04,0.18","M67.59,11.37c0.89,0.9,1.59,2.24,1.59,3.75c0,8.39,0.03,27.02,0.03,27.6","M45.38,45.35c1.49,0.44,4.21,0.59,5.71,0.44c11.29-1.16,25.66-3.29,39.2-3.99c2.48-0.13,3.97,0.21,5.21,0.43","M46,60.99c1.43,0.46,4.04,0.58,5.49,0.46c12.01-1.07,26.89-3.07,39.07-3.89c2.38-0.16,4.41,0.22,5.6,0.44","M78.07,46.08c1.11,1.11,1.66,2.56,1.71,5.06c0.23,12.03-0.09,34.43-0.09,38.52c0,9.83-5.42,2.19-7.66-0.04","M56.75,70.38c2.87,1.76,6.55,6.38,7.27,9.12"],"nums":[]},"51":{"paths":["M18.64,15.3c0.71,0.71,1.18,1.82,1.18,3.43c0,3.89-0.05,56.65-0.19,72.77c-0.02,1.92-0.03,4.03-0.05,4.65","M21.01,16.81c5.75-0.6,18.73-2.74,20.5-2.84c1.85-0.1,2.86,0.28,2.9,2.02c0.06,2.75-0.5,16.1-0.85,20.76c-0.12,1.55-0.19,2.57-0.19,2.7","M20.95,27.27c5.99-0.61,14.92-2.02,21.88-2.6","M21.02,39.04c8.11-1.19,14.14-2.1,21.31-2.64","M63.19,13.1c0.98,0.98,1.34,2.15,1.34,2.97c0,5.8-0.08,12.65-0.06,18.93c0.01,2.01,0.02,3.4,0.06,3.58","M65.32,14.77c5.97-0.68,20.69-3.19,22.38-3.28c1.8-0.09,2.81,0.88,2.81,2.82c0,17-0.22,66.12-0.22,78.44c0,10.5-6.35,1.36-7.72,0.23","M65.63,24.79c4.49-0.42,19.73-1.99,23.35-1.99","M65.22,36.07c6.41-0.32,16.53-1.32,23.49-1.81","M40.56,50.95c0.74,0.74,1.04,1.93,1.04,2.99c0,0.83-0.08,20.84-0.05,29.06c0.01,2.25,0.02,2.77,0.05,3","M42.26,52.09c5.56-0.48,19.71-1.98,21.3-2.1c1.68-0.13,2.76,1.46,2.63,2.24c-0.21,1.24-0.41,20.66-0.48,29.02c-0.02,2.29-0.03,3.8-0.03,3.97","M42.64,66.6c5.11-0.48,17.36-1.73,21.88-2.07","M42.25,82.8c5.13-0.3,17-1.55,22.26-2.05"],"nums":[]},"52":{"paths":["M41.12,19.38c0.25,1.24-0.44,3.01-1.1,4.08C34.31,32.72,27.13,40.62,13,51.25","M54.69,13.75c7.56-0.12,20.68,19.17,29.41,25.95c3.07,2.39,6.02,4.05,10.4,5.3","M29.35,55.37c2.42,0.83,4.97,0.75,7.42,0.37c11.06-1.7,28.87-5.3,34.1-5.76c3.69-0.33,5.08,1.48,4.88,3.77c-0.54,6.05-5.94,29.03-10.5,36.3c-4.99,7.96-5.74,4.21-9.84-0.49","M49.12,57.25c0.15,1.49,0.06,2.72-0.56,4.08C43.5,72.5,35.75,82,22.5,90.75"],"nums":[]},"53":{"paths":["M26.02,22.58c3.9,2.41,10.07,9.89,11.04,13.63","M82.75,18.75c0.16,1.19-0.39,2.25-1.01,3.2c-2.57,3.96-7.16,8.76-12.62,12.92","M28.3,48.57c1.78,0.38,5.07,0.21,6.83,0.03c10.62-1.09,29.12-2.99,38.5-3.67c2.97-0.22,4.75-0.17,6.24,0.02","M13.5,67.22c2.25,0.91,6.85,1.03,9.22,0.78c18.28-1.87,40.4-3.58,62.61-4.38c4-0.14,6.41,0.25,8.42,0.52","M52.67,11.5c1.23,1.23,1.85,3.17,1.85,4.4c0,7.6,0.1,54.35,0.1,75.1c0,3.18-0.07,5.46-0.11,6.5"],"nums":[]},"54":{"paths":["M44.13,10.62c0.11,1.39-0.04,2.48-0.54,3.78c-2.23,5.81-9.37,16.73-16.84,22.34","M43.77,23.04c1.73,0.08,3.68,0.03,4.73-0.04c6.88-0.46,19.87-3.02,27.66-4.42c2.11-0.38,3.74-0.39,5.84-0.14","M41.55,34.87c1.1,0.91,1.96,3.97,1.36,6.3C40.25,51.5,33.25,67,29.45,72.74c-1.98,2.99-0.52,4.58,1.57,4.62c11.98,0.26,25.1,1.88,37.95,5.72c5.92,1.77,11.28,4.6,15.77,7.92","M44.26,37.32c9.17-1.07,22.11-2.57,28.58-3.32c3.9-0.45,6.36,2.01,6.1,5.12c-1.44,17.51-4.81,42.51-11.32,56.07c-2.99,6.22-6.5-1.15-7.52-2.27","M58.71,39.5c0.51,1,0.75,2.74,0.53,4c-1.53,8.5-7.11,27-9.92,35","M10.88,58.99c2.46,0.56,6.98,0.49,9.45,0.31c21.05-1.54,44.8-3.42,69.3-3.88c4.11-0.08,6.57,0.26,8.62,0.54"],"nums":[]},"55":{"paths":["M40.01,11.89c0.24,1.61-0.01,2.86-0.84,4.46c-2.53,4.84-6.91,11.4-15.86,19.62","M39.13,23.62c2.25,0.38,4.4,0.18,5.79,0.03c11.7-1.27,21.33-2.9,33.22-4.07c2.3-0.23,4.2,0,5.35,0.26","M30.13,43.59c1.36,0.33,3.87,0.46,5.21,0.33c10.91-1.05,28.53-3.42,40.78-4.26c2.26-0.15,3.63,0.16,4.76,0.32","M33.75,44.5c1,1.25,1,1.97,1.01,3.5C34.8,52.33,35,65.29,35,66.25","M13.88,67.74c1.97,0.47,5.61,0.66,7.57,0.47c20.21-2.03,36.35-4.62,66.65-5.31c3.29-0.08,5.26,0.22,6.91,0.46","M56.56,25.46c1.12,1.12,1.79,3.54,1.79,4.94c0,0.89-0.05,44.26-0.13,61.6c-0.01,3.12-0.03,5.39-0.05,6.38"],"nums":[]},"56":{"paths":["M33.5,14.5c3.34,2.07,8.64,8.5,9.48,11.72","M72.67,12c0.26,1.14,0.07,2.23-0.52,3.19c-2.12,3.41-6.02,8.65-8.6,11.31","M13.38,33.24c2.63,0.72,7.46,0.94,10.08,0.72c21.67-1.83,39.8-3.58,62.68-4.61c4.37-0.2,7.01,0.34,9.2,0.7","M24.65,45.46c1.1,1.29,1.63,2.92,1.63,4.17c0,3.05,0.1,28.65,0.08,40.62c0,3.23-0.03,5.46-0.1,6","M27.01,46.8c2.3-0.41,13.37-2.3,17.2-2.9c2.2-0.34,3.51,1.1,3.51,3.24c0,1.02-0.16,30.82-0.16,44.63c0,5.48-3.79,2.98-5.93,0.53","M27.65,60.01c5.72-0.76,13.63-1.81,18.59-2.32","M27.57,73.47c4.41-0.51,13.3-1.54,18.4-1.89","M62.27,47.58c1.2,1.2,1.76,2.67,1.76,4.58c0,8.93-0.01,15.1-0.09,18.59c-0.04,1.49-0.09,2.76-0.16,4.05","M78.85,39.25c1.26,1.26,2.01,2.88,2.01,5.02c0,14.56-0.01,42.91-0.01,47.87c0,8.62-5.96,1-7.46-0.25"],"nums":[]},"57":{"paths":["M34.25,18.38c0,1.3-0.24,2.26-0.93,3.05c-3.57,4.07-8.94,8.7-15.91,13.39","M38.75,36.62c0.14,1.32-0.42,2.67-1.13,3.79c-3.45,5.4-11.43,14.17-22.37,22.71","M28.4,54.36c0.81,0.81,1.38,2.02,1.38,3.28c0,0.68,0.03,25.57-0.07,35.86c-0.02,1.74-0.04,3.05-0.05,3.75","M61.16,12.62c0.29,1.07,0.21,2.43-0.39,3.54c-2.52,4.6-6.1,9.01-9.88,12.93c-1.01,1.05-1.26,2.17,0,2.68c2.96,1.19,6.3,3.11,8.88,5.07","M76.35,20.12c0.27,1.25-0.3,2.56-1,3.31c-7.6,8.19-16.6,16.57-26.61,25.32c-1.25,1.1-0.74,1.76,0.74,1.41C55.72,48.69,74.5,44.4,82.5,43","M77.88,36.25c3.66,2.21,9.46,9.07,10.38,12.5","M57.75,53c0.09,1.13,0.02,2.27-0.4,3.33c-2.2,5.51-7.08,13.22-15.6,20.92","M59.31,59.82c1.17,0.13,2.31,0.02,3.29-0.09c2.65-0.29,9.84-1.39,13.62-2.29c2.59-0.62,3.24,0.68,2.67,2.4C75.25,70.75,59.25,88.88,43.02,96.5","M54.75,67.5c2.52,0,19.5,15.75,31.17,24.23c2.31,1.68,4.74,3.38,7.58,4.01"],"nums":[]},"58":{"paths":["M37.5,9.14c0.06,0.7,0.22,1.85-0.11,2.83C35.25,18.25,27,29.62,17.5,39","M32.13,27.28c2.75,0.09,4.3-0.07,5.82-0.21c12.92-1.2,20.78-2.82,33.1-4.68c2.49-0.38,4.69-0.24,5.95,0.03","M13.88,54.53c3,0.72,7.23,0.71,9.74,0.46c19.64-1.99,42.64-4.99,63-6.16c4.22-0.24,6.77,0.22,8.89,0.45","M53.06,28.13c1.03,1.03,1.79,2.37,1.79,4.33c0,0.88-0.02,44.17-0.13,61.04c-0.02,2.88-0.03,4.96-0.05,5.88"],"nums":[]},"59":{"paths":["M54.2,12.64c0.3,1.61-0.07,2.99-0.69,4.24c-3.49,7.13-13.28,19.29-25.96,27.54","M53.25,24.16c0.88,0.47,1.95,0.5,3.28,0.37c4.37-0.43,11.99-2.47,17.81-4.1c4.18-1.17,5.46,1.02,4.41,3.51C72.25,39.38,43.88,69.62,16,77.5","M43.62,40.88c3.62,2,8,6,9.68,9.58","M42,67.81c0.91,0.91,1.62,2.19,1.83,3.33c0.5,2.82,2.15,14.38,3.05,20.86c0.3,2.12,0.52,3.7,0.59,4.25","M44.53,69.52c10.82-1.38,32.39-4.4,38.01-4.53c2.76-0.06,4.08,1.63,3.25,4.64c-1.13,4.06-3.52,14.04-4.64,20.36","M47.99,93.99c7.26-0.61,19.65-1.61,29.54-2.37c2.19-0.17,4.24-0.28,6.04-0.31"],"nums":[]},"60":{"paths":["M26,26c2.85,0.69,6.1,0.14,8.98-0.1c11.09-0.93,25.8-2.64,38.89-3.51c2.68-0.18,5.22-0.16,7.88,0.23","M27.5,37.92c0.81,0.5,1.83,2.39,1.98,3.05c0.85,3.73,1.83,11.31,2.95,18.54c0.32,2.09,0.41,3.2,0.75,5.24","M30.36,39.49c14.52-1.61,36.14-4.11,47.63-4.5c3.46-0.12,4.17,1.57,4.03,3.08c-0.42,4.32-2.01,13.81-3.5,20.19c-0.21,0.89-0.51,1.87-0.76,3","M32.5,51.25c13.75-1.5,34.25-3.75,47-4.25","M34.25,63.25C46,61.62,65,59.75,77,59.25","M16,77.86c3.62,0.89,7.38,0.77,10.63,0.39c18.51-2.14,39.85-4.55,57.12-5.45c3.05-0.16,6.5-0.05,9.5,0.63","M52.5,11.51c1.36,1.36,2.06,2.78,2.14,6.02c0.03,1.07-0.07,48.79-0.19,70.7c-0.02,4.27-0.05,7.36-0.07,8.65"],"nums":[]},"61":{"paths":["M21.63,24.83c1.81,0.46,5.14,0.4,6.94,0.21c14.55-1.53,35.18-4.16,50.1-5.25c3.01-0.22,4.83,0.22,6.34,0.45","M25.31,51.64c2.09,0.31,3.47,0.4,5.94,0.11c10.62-1.25,35.88-4.38,45.96-4.93c1.74-0.1,3.62,0.03,5.99,0.45","M50.32,26c0.68,1,1.3,3.43,1.29,5.37c-0.24,30.51-14.86,50.88-33.86,60.25","M50.1,51.39C58.71,60,75.07,78.48,86.59,87.05c2.33,1.73,4.41,3.08,7.91,4.2"],"nums":[]},"62":{"paths":["M37.75,9.25c0.25,1.62-0.25,2.75-1,4.25C35.63,15.74,28,25.25,24,29","M36.5,21.25c1.33-0.03,3.29-0.05,4.8-0.32c9.2-1.68,18.17-3.46,26.98-5.27c1.63-0.33,3.71-0.64,5.21-0.91","M31.25,32.75c1.5,0.38,3.3,0.26,4.96,0.08c7.67-0.83,19.54-2.58,29.14-4.39c1.94-0.37,3.64-0.41,4.91-0.45","M18.5,47c1.88,0.75,4,0.88,6.25,0.5c15.08-2.51,35-5.62,48.25-8c4.73-0.85,5.6,0.47,4.5,6.25c-4,21,0.71,40.32,11.5,50c7.25,6.5,6.5,0.75,6-5.25","M57,51.75c0.12,1.62-0.17,3.03-1,4.75C49.5,70,40.25,82.75,25.75,93.25","M30,63.75C41.5,68,54.5,78,62.25,90.5"],"nums":[]},"63":{"paths":["M34.66,16.19c2.31,0.7,4.78,0.25,7.11-0.04c6.03-0.75,16.15-1.97,23.49-2.76c2.19-0.23,4.03-0.14,6.05,0.1","M19.51,29.11c-0.2,5.55-1.93,11.7-3.21,17.3","M20.85,32.18C37.62,30.38,70,25.62,86.4,25.2c9.1-0.24,2.35,6.05-0.78,9.53","M50.92,17.26c1.1,1.1,1.83,2.49,1.83,3.76c0,3.98-0.16,17.08-0.23,23.73c-0.02,2.1-0.04,3.56-0.04,3.89","M32.75,36.46c3.42,0.53,8.09,2.12,9.96,3","M31.25,45c3.16,0.57,8.05,2.68,9.77,3.64","M65.5,33.47c3.66,0.79,7.81,2.37,9.28,3.03","M65.54,41.89c2.82,0.77,6.67,3.06,8.21,4.34","M25.86,55.87c0.89,1.04,1.07,1.52,1.21,2.88c0.47,4.62,2.55,21.84,2.55,22.22c0,0.43,0.19,1.93,0.37,2.79","M28.04,57.11c10.79-1,41.49-4.23,43.85-4.37c4.11-0.24,5.36,1.76,4.73,4.82c-0.27,1.31-2.37,9.94-4.05,17.74c-0.2,0.95-0.69,2.39-0.69,3.04","M29.46,68.34c7.42-0.97,36.17-3.47,44.14-3.8","M31.02,80.34C42.25,79,59.5,77.75,71.25,76.75","M48.42,57.62c1.08,1.13,1.45,2.8,1.45,4.78c0,4.85-0.1,12.75-0.1,18.85c0,12.75,1.48,14.5,20.5,14.5c19.23,0,20.18-2.75,20.18-10.82"],"nums":[]},"64":{"paths":["M24.99,14c2.36,1.5,6.1,6.17,6.7,8.5","M11.37,32.83c1.41,0.42,3.07,0.29,4.51,0.17c8.29-0.7,16.95-1.9,23.59-2.81c1.28-0.17,3.22,0.11,3.87,0.23","M17.78,47.06c1.05,0.32,2.15,0.35,3.23,0.29c4.11-0.23,10.69-1.59,14.43-1.97c1.31-0.13,2.68-0.13,4.04-0.13","M18.58,59.33c1.2,0.36,2.8,0.13,4.04,0.08c3.71-0.16,8.38-0.79,12.92-1.36c1.43-0.18,2.85-0.34,4.3-0.08","M17.4,71.9c0.81,0.68,1.33,1.82,1.49,2.87c0.73,4.61,1.4,8.31,2.2,13.18c0.22,1.33,0.43,2.62,0.63,3.8","M19.64,73.54c6.67-1.14,13.31-2.75,19.46-3.66c1.85-0.27,2.96,1.26,2.7,2.51c-0.89,4.19-2.46,8.16-4.05,14.07","M22.49,89.55c4.76-0.55,8.86-1.17,14.02-1.72c0.93-0.1,1.91,0.04,2.97-0.09","M81.75,13.75c-0.12,1.25-0.79,2.39-1.66,3.06c-4.84,3.69-15.34,9.94-29.34,14.94","M45.39,45.8c1.55,0.34,4.36,0.62,6.73,0.34C62.8,44.9,76.37,43.07,91,42.23c2.28-0.13,4.49-0.01,6.75,0.29","M68.87,27.19c1.4,1.4,1.85,3.06,1.85,4.88c0,1.44-0.21,28.18-0.21,35.16","M52.07,67.83c0.93,1.17,1.22,1.76,1.35,2.34c1.38,6.2,2.13,12.33,3.08,20.33c0.13,1.14,0.27,2.31,0.42,3.53","M54.62,69.29c12.9-1.37,25.41-2.73,32.68-3.31c2.94-0.24,3.79,2.4,3.37,3.8c-1.47,4.87-3.03,11.64-5.04,18.35","M56.64,91.74c7.5-0.57,16.99-1.13,27.14-1.93c1.37-0.11,2.75-0.22,4.13-0.34"],"nums":[]},"65":{"paths":["M52.75,10.5c0.11,0.98-0.19,2.67-0.97,3.93C45,25.34,31.75,41.19,14,51.5","M52.75,16.25c5.09,4.8,25.71,19.61,33.7,24.9c2.68,1.78,5.37,2.79,8.55,3.35","M52.25,29.25c1,1,1.5,2.25,1.5,3.5c0,2,0,3,0,5.5","M38,40c0.83,0.47,2.19,1,3.86,0.83c9.39-0.96,21.95-2.76,23.25-2.84c1.67-0.1,3.14,0.88,3.11,2.53C68.2,41.8,67,53.25,66.34,62.4c-0.07,0.94-0.13,1.36-0.13,1.99","M40.83,51.73C47.25,51.25,59.5,50,66,49.75","M40.69,63.9c7.04-0.52,16.55-1.62,24.6-2.04","M38.25,40.25c1.12,1.12,1.5,2.62,1.5,4c0,9.12,0,43.62,0,47.25c0,4,1,4.88,4.12,2.88c2.93-1.87,6.75-5.25,10.88-8.38","M74,64c0.25,1.25,0.09,2.57-0.75,3.5c-3.5,3.88-4.5,4.88-7.25,7.5","M51.5,71C55.75,71,77,90,81,92.75c2.49,1.71,4.62,2.62,7.5,3.5"],"nums":[]},"66":{"paths":["M16.14,17.97c0.94,0.94,1.51,2.16,1.51,3.25c0,0.77-0.03,48.45-0.18,66.29c-0.03,3.16-0.05,5.37-0.07,6.21","M19.01,19.6c6.86-1.22,18.49-3.1,21.08-3.39c1.9-0.21,3.03,0.79,3,2.46c-0.04,1.84-0.59,10.46-1.44,20.02c-0.09,1.04-0.15,2-0.15,2.69","M18.81,30.43c6.94-1.05,15.82-2.55,22.41-2.9","M17.86,42.57C26.25,41.25,33,40,40.42,39.4","M66.21,14.22c0.66,0.66,1.17,1.78,1.17,2.93c0,0.56,0.12,13.19,0.17,19.1c0.02,1.71,0.03,2.83,0.03,2.91","M68.51,16.1c6.89-1.1,19.28-3.26,21.17-3.36c1.96-0.1,3.57,1.38,3.57,2.98c0,18.78-0.26,60.28-0.26,73.89c0,11.13-6.37,2.13-8.21,0.25","M68.59,25.94c5.16-0.69,18.16-2.44,23-2.71","M69.13,36.75c6.37-0.75,15.12-2,22.15-2.53","M33.5,51.24c1.71,0.31,4.02,0.25,5.71,0.06c9.6-1.05,20.21-3.05,30.66-4.05c2.83-0.27,4.57-0.1,6,0.05","M42.71,53c0.89,0.89,1.3,2.26,1.3,3.51S44,79.31,44,83.84","M45.13,61.43c4.49-0.43,13.74-2.05,19.78-2.36","M44.81,71.67c5.72-0.67,12.31-1.92,20.12-2.95","M32.51,85.14c0.99,0.86,2.2,1.23,3.25,0.92c4.87-1.43,28.2-7.83,34.76-9.39","M64.84,49.66c0.62,0.63,1.05,1.71,1.05,2.99c0,0.66,0.12,27.55,0.15,39.1c0.01,1.88,0.01,3.36,0.01,4.25"],"nums":[]},"67":{"paths":["M30.74,20.63c2.01,0.49,3.84,0.58,5.91,0.39c9.45-0.89,28.54-2.97,37.54-3.64c2.92-0.22,4.18,1.24,3.66,3.55c-0.4,1.76-2.56,9.62-3.88,16.56","M11.89,32.34c3.17,0.66,5.87,0.47,9.58,0.19c20.16-1.52,48.41-3.9,67.91-4.64c4.08-0.16,7.07,0.26,8.91,0.59","M29.86,41.38c1.64,0.49,3.39,0.52,4.84,0.44c9.67-0.57,27.55-2.07,37.43-2.85c1.93-0.15,3.14-0.08,4.59,0.07","M30.04,52.06c1.47,0.26,3.65,0.54,5.12,0.43c12.34-0.98,25.59-2.23,36.78-3.31c2.43-0.23,4.41-0.19,5.63-0.07","M17,63.44c2,0.58,5.67,0.57,7.66,0.41c20.78-1.7,42.92-3.93,61.09-4.48c3.33-0.1,5.33,0.15,6.99,0.42","M52.69,9.52c1.33,1.33,1.95,2.98,1.95,4.71c0,5.67,0.22,33.72,0.31,45.77","M31.25,71.75c0.43,0.46,1.24,1.44,1.43,2.7c1.11,7.42,2.22,14.33,3.18,20.74c0.18,1.2,0.34,2.38,0.49,3.57","M33.75,73.75c14.98-2.05,36.1-3.71,44.41-4.26c3.33-0.22,5.09,1.76,4.6,4.33c-0.99,5.22-2.01,11.55-3.81,19.41c-0.3,1.31-0.74,2.55-1.15,3.72","M35.5,83.75C46.79,83.03,65.75,81.5,80.25,81","M37.25,95.25c10.7-0.68,26.5-1.38,40.5-2"],"nums":[]},"68":{"paths":["M22.38,14.75c2.25,1.63,5.81,6.71,6.37,9.25","M10.37,33.08c1.61,0.48,3.62,0.35,5.27,0.14c5.96-0.76,13.52-1.42,20.1-2.38c1.5-0.22,3.09-0.43,4.6-0.16","M16.23,46.31c1.17,0.37,2.73,0.18,3.93-0.01c3.99-0.62,8.33-1.2,11.58-1.97c1.35-0.32,3.26-0.58,4.65-0.58","M16.73,58.58c1.02,0.35,2.46,0.15,3.53,0.04c3.8-0.4,9.57-1.17,12.55-1.77c1.45-0.29,2.94-0.48,4.22-0.14","M15.64,70.4c0.71,0.61,1.08,1.37,1.12,2.29c0.79,3.76,1.71,9.85,2.52,15.05c0.16,1.05,0.32,2.06,0.48,3","M17.75,72.05c6.09-0.91,11.59-1.7,17.42-2.67c1.7-0.28,2.73,1.3,2.49,2.58c-0.85,4.46-1.61,6.91-2.88,12.78","M20.47,88.3c4.06-0.46,7.76-1.19,12.79-1.92c0.92-0.13,1.88-0.26,2.9-0.39","M46.37,26.71c2.31,0.59,4.67,0.42,7,0.15c9.97-1.14,21.82-2.23,29.77-3.06c2.36-0.25,4.38-0.21,6.71,0.14","M65.76,13.25c1.06,1.06,1.59,2.08,1.59,3.25c0,8.5-0.07,17.03-0.19,20.46","M52.53,38.58c2.22,0.42,4.15,0.3,5.98,0.08C64,38,71.21,37.1,78,36.47c1.61-0.15,3.63-0.29,5.23,0.04","M46.14,48.1c-0.11,3.93-1.7,12-2.6,14.35","M47,49.96c11.42-1.27,28-3.71,41.35-4.28c9.15-0.39,0.43,7.14-0.74,8.35","M59.49,59.25c0.5,1.52,0.71,3.09,0.29,4.83c-2.76,11.61-6.54,22.94-15.26,30.61","M71.64,56.26c1.11,1.24,1.65,2.67,1.69,4.37c0.11,4.62-0.13,16.99-0.13,24.62c0,9.5,0.8,10.52,11.3,10.52c11,0,11.38-1.02,11.38-7.31"],"nums":[]},"69":{"paths":["M19,16.82c1.09,1.09,1.61,2.51,1.61,4.41c0,14.65-0.22,44.9-0.22,71.53c0,1.95-0.06,3.86-0.09,5.75","M21.52,18.67C41.38,16.75,74.03,13.5,85,13.5c3.38,0,5,1.85,5,5.25c0,15.36-0.04,47.89-0.08,70.62c0,1.68,0,3.31,0,4.88","M35.12,33.88c1.32,0.28,4.2,0.44,5.51,0.28c10.47-1.29,20.62-2.54,28.62-3.13c2.02-0.15,3.88-0.19,5.56,0.04","M52.8,34.89c0.96,0.97,1.47,2.48,1.47,3.81c0,3.99-0.13,24.74-0.09,33.55","M37.58,52.16c1.79,0.22,3.41,0.14,5.36-0.08c7.56-0.83,17.56-1.99,25.38-2.8c1.25-0.13,4.02-0.15,5.89,0.17","M31.08,75.14c1.54,0.36,3.85,0.28,5.19,0.16c9.98-0.92,25.85-2.67,37.03-3.54c2.15-0.17,5.04-0.18,6.12,0.13","M67.75,56.62c3,1.75,6.12,5.12,8,8.38","M21.5,93.01c14.25-0.51,48.38-1.89,67-2.51"],"nums":[]},"70":{"paths":["M35.44,15.75c0.53,1.77,0.62,3.56,0.13,5.33C33.25,29.5,26.75,44.75,16.5,55","M36.72,28.81c1.47,0.25,3.12,0.16,4.56-0.14c3.52-0.72,5.83-1.04,9.45-2.2c3.61-1.17,4.39,1.7,3.77,3.54c-5.46,16.06-22.18,50.32-39.75,58.5","M27.5,47c3.71,1.68,9.57,6.89,10.5,9.5","M65.56,12.13c1.09,1.09,1.76,2.87,1.76,5.25c0,0.78-0.07,54.62-0.19,73.62c-0.02,3.16-0.04,5.33-0.06,6.13","M71.5,42.5c7.85,3.75,20.29,15.42,22.25,21.25"],"nums":[]},"71":{"paths":["M26,15.25c2.82,1.41,7.29,5.8,8,8","M12.37,32.97c1.25,0.28,2.88,0.66,4.36,0.53c7.02-0.59,17.78-1.75,25.95-3c1.52-0.23,3.57-0.38,5.16,0.03","M18.73,45.76c0.38,0.18,2.71,0.2,3.1,0.18c3.97-0.21,9.79-1.19,14.46-2.31c1.67-0.4,2.71-0.38,3.86-0.08","M18.73,58.89c0.89,0.23,1.89,0.36,3.35,0.15c3.89-0.54,10.71-1.51,14.85-2.29c0.7-0.13,1.82-0.26,2.61-0.1","M17.14,71.9c0.63,0.62,1.12,1.65,1.23,2.57c0.63,5.03,1.51,10.28,2.23,15.59c0.14,1.03,0.27,2.02,0.41,2.93","M19.37,73.6c5.67-0.94,15.47-2.73,20.36-3.48c1.49-0.22,2.39,1.05,2.18,2.08c-0.71,3.44-2.27,9.75-3.23,13.89","M21.47,89.02c3.95-0.45,10.71-1.19,16.28-1.61c1.21-0.09,2.36-0.17,3.41-0.22","M51.79,17.49c1.38,0.26,3.91,0.28,5.27,0.15C63.88,17,72.62,15.62,80,15.32c2.3-0.1,3.67,0.04,4.81,0.15","M67.75,20.25c0.37,1.25,0.5,2.38,0.23,3.75c-0.75,3.78-6.03,23.83-7.96,31.58","M52.18,36.96c1.82,0.66,4.17,0.95,5.84,0.66c8.48-1.5,16.13-3.06,22.74-4.1c2.49-0.39,4.05,1.27,3.71,2.93c-0.6,2.93-2.48,11.43-3.74,17.86","M46.33,58.46c1.13,0.24,3.94,0.2,5.07,0.08c12.34-1.29,19.11-2.39,40.88-4.02c1.88-0.14,3.75-0.02,4.69,0.09","M52.5,69.88c0.93,0.93,1.42,2.28,1.54,3.31c0.71,6.06,1.42,12.65,2.06,19.3c0.15,1.5,0.28,2.44,0.4,3.75","M54.99,71.67c9.47-1.45,23.75-3.41,28.85-3.9c2.14-0.21,3.28,0.98,2.86,2.93c-0.84,3.88-3.08,12.57-4.39,17.58","M57.2,91.49c5.94-0.55,14.67-1.24,23.54-1.76c1.3-0.08,2.63-0.13,3.97-0.2"],"nums":[]},"72":{"paths":["M54.75,48.75c-0.5,2-1.1,3.2-2.07,4.62C44.22,65.8,27.98,81.44,14.5,88","M36.5,20c8.25,1.38,15.12,34,48.81,62.08c2.71,2.26,5.56,4.8,9.44,6.42"],"nums":[]},"73":{"paths":["M52.76,13.38c1.42,1.42,1.86,2.91,1.86,5.31c0,3.18,0.19,61.81,0.19,68.31","M29.02,36.13c0.98,1.12,1.23,2.87,1.06,4.04c-0.4,2.82-1.02,7.67-2.78,13.4c-0.43,1.41,0.07,2.84,1.55,2.39c10.61-3.24,33.9-5.33,55.97-6.28","M86.31,30.63c0.94,1.37,1.17,3,0.94,4.87c-0.62,5.12-0.86,7.07-1.66,13.48c-0.15,1.19-0.34,1.9-0.51,3.4","M25.27,71.13c1.11,1.11,1.6,2.74,1.31,4.29c-0.53,2.8-1.27,8.92-3.03,14.65c-0.43,1.41,0.57,3.11,2.05,2.64c12.9-4.08,41.9-6.21,59.47-7.03","M85.06,66.88c1.06,1.49,1.56,3.12,1.44,5.37c-0.27,4.8-0.23,9.14-0.45,13.51c-0.08,1.54-0.17,3.17-0.3,4.99"],"nums":[]},"74":{"paths":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.68-1.39,28.28-3.77,41.25-4.64c2.49-0.17,4.37-0.12,7.18,0.28","M15.5,41.25c1.25,1.5,1.66,3.26,1.89,5.19c1.24,10.69,2.19,26.61,2.66,36.31c0.13,2.7,0.2,5,0.2,6","M18.25,44.25c1.42-0.09,62.76-5.33,69.5-6c2.5-0.25,4.61,1,4.5,3.75c-0.5,12.75-1.77,28.11-6,44.75c-1.88,7.38-5.38,1.88-8.5-1.25","M52.25,23.5C53.31,24.56,54,26.25,54,28c0,0.82-0.25,37.8-0.43,53c-0.04,3.43-0.07,5.74-0.07,6.25","M31,53.5c4.21,1.24,8.95,3.94,11.25,6","M30.5,68.75c3.8,1.26,9.68,5.89,11.75,8","M66.88,48.88c4.98,1.99,10.63,5.97,12.62,7.62","M67.25,66.5c2.75,1,9,5.5,11,7.75"],"nums":[]},"75":{"paths":["M30.63,25.23c2.36,0.62,4.86,0.47,7.25,0.22c8.24-0.86,22.7-2.7,32.4-3.57c2.38-0.21,4.51-0.14,6.85,0.22","M26.77,37.86c1.03,1.03,1.78,2.05,2.07,3.44c0.86,4.14,3.61,16.02,4.97,21.91c0.43,1.87,0.72,3.14,0.76,3.36","M29.55,39.31c14.7-2.12,34.45-4.37,48.18-5.5c2.89-0.24,4.02,2.01,3.49,4.2c-1.33,5.48-2.84,12.21-5.27,19.87c-0.52,1.65-1.08,3.3-1.7,4.94","M32.25,51.07c8.12-0.88,37.75-4.12,45.57-4.4","M35.76,63.99c8.99-1.05,28.37-2.68,38.3-3.23","M51.25,12.32c1.5,1.5,2.25,3.5,2.25,5.25c0,4.5,0.06,55.21-0.14,75.75c-0.04,3.7-0.07,5.29-0.11,6.25","M51.62,63.94c-0.24,1.91-0.81,2.76-1.27,3.45c-6.59,9.83-20.19,21.12-31.6,26.42","M55,64.44c7.5,7.2,21.77,17.49,29.78,22.16c2.81,1.64,6.1,3.51,9.34,4.09"],"nums":[]},"76":{"paths":["M20.63,24.22c2.31,0.34,6.05,0.3,8.35,0.09c15.15-1.43,36.18-3.38,49.83-4.02c3.84-0.18,6.66-0.09,8.58,0.08","M18.25,48.63c1.25,1.25,2.14,3.42,2.33,4.49c1.25,6.77,3.24,20.18,5.12,33.35c0.27,1.87,0.53,3.72,0.77,5.53","M20.75,50.26c17.77-1.6,53.73-5.05,63.68-5.27c4.51-0.1,7.27,2.79,6.55,6.54c-1.6,8.35-4.1,21.97-6.49,32.97c-0.36,1.68-0.61,2.5-1.13,4.6","M42.75,26.75c0.5,1.25,0.81,3.99,0.85,5.73C43.98,48.84,42,64.5,30.64,73.77","M60.6,24.46c0.94,1.12,1.74,2.94,1.74,4.67c0,13.33-0.45,21.61-0.45,27.37c0,10.25,0.62,11.14,11.36,11.14c6.38,0,8.94-0.54,10.55-1.53","M27.34,88.55C40.75,88,66.69,86.2,83,85.97"],"nums":[]},"77":{"paths":["M27.38,28.25c1.82,0.38,4.2,0.45,7.22,0.2c11.52-0.95,28.37-3.2,40.58-3.7c3.03-0.12,4.92-0.23,6.82,0","M52.35,10.75c0.95,0.95,1.55,2.86,1.55,3.96c0,7.3,0,19.47,0,28.54","M20.25,45.75c1.25,1.25,1.89,2.74,2,5c0.19,4.06,0.83,27.03,1.12,37.99c0.08,3.23,0.13,5.48,0.13,6.01","M22.78,47.6c16.31-1.76,59.32-6.35,60.97-6.35c5,0,6.25,1.62,6.25,6.75c0,5.25-0.25,37.3-0.25,43.05c0,7.7-3.5,6.45-9.5,0.95","M38.5,49.38c2.58,1.74,6.66,7.14,7.31,9.84","M66.25,45.5c0.05,0.89-0.07,1.75-0.37,2.59c-0.8,2.73-2.75,6.92-5.26,9.66","M34.78,61.67c1.81,0.39,4.55,0.55,6.36,0.39c9.11-0.8,18.63-1.54,27.63-2.39c2.99-0.28,4.83-0.32,6.33-0.12","M33.13,74.19c1.81,0.49,4.55,0.83,6.38,0.74c10.73-0.56,22.66-1.94,31.04-2.66c3-0.26,4.82-0.02,6.33,0.23","M53.5,62.5c0.75,0.75,1,2.14,0.99,3.5c-0.04,6.22-0.15,18.46-0.21,25.26c-0.02,2.19-0.03,3.81-0.03,4.49"],"nums":[]},"78":{"paths":["M13.25,48.75c2.61,0.5,3.52,0.51,6.12,0.25c3.76-0.38,14.13-3.38,17.63-3.75","M37.25,21.5c1.19,1.19,2,3.25,2,4.75c0,1,0.25,48,0.25,50.75","M12.75,88.75c1.88,1.12,4.29,0.87,6.5-0.25C32.5,81.75,36.5,80,43.5,76.25","M90.25,33c-0.25,1.75-1.13,3.26-2.19,4.07C82.12,41.62,73.75,46.5,65,49.75","M60.37,19.5c1.38,1.5,1.91,3.25,1.91,5.3c0,1.12-0.28,33.71-0.28,47.7c0,14,2,15.75,17.25,15.75c15.5,0,16.5-1.5,16.5-12.49"],"nums":[]},"79":{"paths":["M34,14.75C35.25,16,36,18,36,19.5s0,33.5,0,35.75","M37.75,16c9.6-0.15,21.73-3.26,26.63-4.2c1.97-0.38,3.9-0.41,5.87,0.06","M37.25,29.5C48.12,28.25,57,27,64,25.72c1.96-0.36,3.76-0.25,5.25,0.06","M37.5,42.5c8.88-0.86,21.62-2.62,26.75-3.53c1.97-0.35,3.88-0.32,5.75,0","M10.88,58.23c3.14,0.86,6.44,0.68,9.62,0.29c19.73-2.35,44.86-6.1,65-7.61c2.97-0.22,5.7-0.08,8.63,0.4","M31.25,60.25c0.94,0.94,1.39,2.38,1.39,4c0,11.82-0.7,28.19-0.7,30.19s1.65,3.14,3.74,1.64c2.09-1.5,17.25-11.09,20.03-12.59","M76.52,55.25c0.23,1.25-0.33,2.45-1.05,3.41C73.5,61.25,69.62,65,64.62,68.75","M46.5,62.25c8.21,0,34.52,25.9,44.28,29.5C93.12,92.61,94.51,93,97,93.5"],"nums":[]},"80":{"paths":["M52.47,11.75c1.08,1.08,1.48,2.25,1.48,4.22c0,1.53-0.12,4.28-0.12,5.45","M22.9,25.7c2.68,0.3,4.96,0.26,7.47-0.04c14.76-1.78,35.83-4.16,49.3-5.17c2.89-0.22,4.99-0.12,6.81,0.33","M36.25,34.75c1,0.63,1.5,1.5,1.78,2.89c0.72,3.59,1.36,7.37,2.05,11.85c0.2,1.3,0.17,1.82,0.44,3.01","M39.05,36.33c9.95-1.71,23.99-3.65,29.61-4.1c2.96-0.23,3.83,1.02,3.14,3.31c-0.88,2.93-2.17,7.01-3.32,10.2","M41.28,49.94c6.57-0.42,16.36-1.87,25.72-2.71c1.3-0.12,2.59-0.22,3.85-0.31","M21,60.25c1.31,1.31,1.9,2.76,2.21,5c0.79,5.62,2.21,18.19,3.16,26.99c0.15,1.39,0.28,2.67,0.38,3.76","M24.06,64c16.08-1.51,58.63-6.55,60.19-6.75c3.75-0.5,6,1.5,5.25,6.25c-1.49,9.45-2.62,19.62-5.25,28.25c-2.05,6.75-5.38,2.5-7.8,0","M41.5,71.68c0.66,0.66,1.16,1.63,1.31,2.47c0.89,2.82,1.58,7.24,2.39,11.81c0.21,1.16,0.4,1.78,0.56,2.79","M44.02,73.08c6.79-1.36,17.1-2.86,20.92-3.35c1.81-0.23,3.31,1.02,3.13,2.5c-0.35,2.92-1.96,8.31-3.12,11.75","M46.44,87.05c4.61-0.4,11.01-1.31,17.32-1.94c0.88-0.09,1.77-0.17,2.65-0.26"],"nums":[]},"81":{"paths":["M22.25,33.25c1.25,1.25,2,2.88,2.26,4.43c1.16,7.03,3.15,23.61,4.68,37.85C29.46,78.09,29.73,80.6,30,83","M25.29,35.67c17.46-2.17,41.59-5.04,55.49-5.93c3.94-0.25,6.33,2.72,5.72,5.14c-2.25,8.87-6.62,26.5-9,38.87","M30.25,77.75c10.5-0.5,30.53-2.3,44.99-3.04c2.05-0.11,3.99-0.18,5.76-0.21"],"nums":[]},"82":{"paths":["M29.75,19.05c1.35,1.35,1.86,3.21,1.86,5.47c0,1.77,0.19,42.37,0.06,60.23c-0.04,4.91-0.06,8.11-0.06,8.36","M32.54,21.39c10.92-1.23,38.33-4.11,41.42-4.38c3.25-0.28,5.54,1.25,5.54,4.18c0,8.95-0.26,39.93-0.26,64.82c0,3,0.01,3.75,0.01,6","M33.05,43.64c12.45-1.51,34.83-3.51,45.18-4.09","M32.9,65.95C44.25,65,66,62.88,77.72,62.56","M33,90.5c9.75-0.5,33.25-2.5,44.79-2.53"],"nums":[]},"83":{"paths":["M61.48,11.5c0.02,1-0.61,1.88-1.67,2.9c-3.27,3.15-13.69,8.23-28.57,11.85","M26.38,42.92c1.8,0.46,3.61,0.67,5.68,0.38C46,41.38,58.4,39,71.37,37.75c1.92-0.19,4.62-0.38,7.25,0.04","M13.27,62.87c2.71,0.63,4.86,0.6,7.22,0.38c22.63-2.12,46.13-5.62,67.7-7c2.01-0.13,4.83,0,7.46,0.37","M48.88,23.55C60.38,31,62.73,63.66,57.83,89.87c-2.08,11.13-8.64,2.34-9.89,1.17"],"nums":[]},"84":{"paths":["M29.75,18.99c0.82,0.82,1.43,1.68,1.66,2.33c1.15,3.39,3.44,13.48,4.61,18.68c0.34,1.51,0.59,2.61,0.68,3","M31.56,19.63c12.09-1.87,34.1-5.01,40.27-5.14c2.89-0.06,3.98,2.41,3.7,3.88c-0.73,3.84-3.94,15.23-4.51,17.27","M37.25,40.74c7.07-0.43,20.75-2.48,31.53-3.73c1.71-0.2,3.34-0.14,4.86-0.32","M52.75,41c0.81,0.81,1.4,1.75,1.4,3.62c0,5.11,0.37,32.49,0.35,33.88","M55.75,59.25C56.94,59.25,66.25,57.75,73.54,56.53C75.08,56.27,76.53,56.25,77.75,56.25","M36.49,55c0.13,1.5,0.14,3.05-0.2,4.35c-2.04,7.78-10.16,24.15-17.79,30.9","M33.25,70.75C41.75,72.12,67,87.38,82,92.5c2.94,1,6.85,1.68,9.75,2"],"nums":[]},"85":{"paths":["M77.75,13.25c-0.25,1.5-1.74,2.71-2.86,3.4C70.25,19.5,62.5,23,51.81,26.72","M48.54,25.5c0.96,1.25,1.45,2.93,1.45,4.56c0,18.44,0.14,31.94-9.18,44.15","M52.75,40.9c0.58,0.12,3.06,0.31,4.6,0.12C65.62,40,78.72,37.99,87.9,37.2c1.54-0.13,4.25-0.12,5.22,0","M72.87,41.75c1.19,1.19,1.71,2.38,1.71,3.75c0,2.08-0.07,22.38-0.09,35c0,1.75,0,3.36,0,4.75","M20.96,19.25c3.63,1.74,9.38,7.17,10.29,9.88","M13.11,50.5c2.25,1,3.75,0.5,4.75,0.25S26.61,47.5,28.11,47c3-1,4.83,0.21,1.75,4.75c-6.11,9-5.86,9.25,0.25,15.5c3.04,3.11,1.64,4.5-0.75,6.5c-1.5,1.25-8.5,7.25-10,7.75","M15.25,83c3-0.5,9-1.75,13.5-0.75s30.07,7.71,34.5,9c12,3.5,21.25,4.5,30.25,2.75"],"nums":[]},"86":{"paths":["M51.66,13.68c0.84,1.2,0.73,3.01,0.31,4.68c-3.11,12.34-12.85,30.9-33.08,44.76","M14.25,30.2c3.73,1.33,8.33,0.33,12.15-0.02c14.5-1.3,45.59-4.1,61.48-4.6c3.22-0.1,6.46-0.22,9.62,0.46","M42.48,44.64c0.75,0.75,1.44,2.11,1.44,3.57c0,2.66-0.03,31.04-0.05,44.91c0,3.26,0,5.71,0,6.85","M44.86,47.17c3.64-0.54,23.98-3.91,25.74-4.18c2.39-0.36,4.22,1.01,4.22,3.68c0,6.08-0.09,30.61-0.09,46.28c0,11.05-6.11,3.43-7.75,1.74","M44.86,60.56c8.64-0.94,21.68-2.15,28.82-2.73","M45.21,74.09c6.35-0.58,20.99-2.32,28.33-2.71"],"nums":[]},"87":{"paths":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1.35,36.31-4.64,56.76-4.79c2.4-0.02,4.77,0.04,7.12,0.51","M32.25,16c1.25,0.5,2.25,1.62,2.5,2.75c1.33,5.97,4.86,19.92,5,20.75","M71.25,12.5c0.42,1.18,0.47,3.05,0,4.5c-2.19,6.77-6.14,19.12-6.75,20.75","M38.25,48.25c0.25,1.75-0.37,3.31-0.98,4.44C33.25,60,24.8,69.67,19.5,74.5","M30.75,65.5c0.75,1,1.12,1.97,1.12,3c0,6.64-0.08,16.47-0.11,24c-0.01,1.96-0.01,3.82-0.01,5.5","M84.25,50.25c-0.12,1.62-0.84,2.87-2,3.75c-4.62,3.5-11,6.75-19,9.75","M58.25,43.75c1.06,1.06,1.5,2.5,1.5,4.75c0,2.96-0.22,20.59-0.22,31.25C59.53,93,63,94.15,77,94.15c16.25,0,18-2.65,18-11.15"],"nums":[]},"88":{"paths":["M30.13,29.42c2.55,0.64,5.18,0.48,7.76,0.15c9.53-1.23,23.14-3.87,31.61-4.52c2.51-0.19,4.9-0.13,7.38,0.25","M52.24,12.45c1.53,1.53,2.01,3.55,2.01,5.05c0,3.33,0.04,25.2,0,26.25","M14.38,49.17c2.64,0.58,4.98,0.91,10.12,0.13c18.5-2.8,40.29-6,58.24-7.47c3.33-0.27,6.79-0.66,10.13-0.3","M42.78,49.89c0.97,1.23,1.22,3.09,1.2,4.53c-0.22,15.82,0.15,26.07-8.72,37.82","M61.02,46.83c1.39,1.39,2.01,2.92,2.01,5.02c0,13.52-0.06,30.44-0.06,35.4c0,12.25-3.71,5.75-6.71,2.75","M28.53,63.89c0.35,1.23,0.25,2.31-0.02,3.18c-1.63,5.43-4.42,9.93-9.26,15.93","M78.77,63.83c3.86,3.92,9.11,12.92,10.98,19.17"],"nums":[]},"89":{"paths":["M25.75,17.75c0.3,1.18,0.15,2.34-0.4,3.59c-2.6,5.91-5.6,11.41-9.34,16.6c-0.49,0.68-0.59,2.73,0,2.95c3.13,1.18,7.06,1.65,9.75,3.81","M37.79,26.83C38,28,38,29.25,37.04,30.68c-5.53,8.23-13.81,21.36-21.11,29c-1.67,1.75,0.42,3.75,1.5,3.4c4.56-1.49,16.11-5.69,21.97-7.12","M36.02,48.81c2.29,2.06,6.9,8.46,7.48,11.66","M27.65,61.81c0.83,0.83,1.45,2.19,1.5,3.93c0.18,6.16,0.01,18.31-0.09,25.75C29.03,94.21,29,96.24,29,97","M18.38,71.97c0.49,1.28,0.52,2.41,0.22,3.7c-0.98,4.21-3.35,9.33-6.85,14.83","M38.12,69.12c2.56,2.75,4.53,9.13,5.12,11.62","M79.5,15c0,1.12-0.73,2.38-1.64,3.04C71.62,22.5,61.38,28,52.41,31.75","M50.16,32c1.42,1.42,2.25,3.25,2.25,5.5s-0.66,46.25-0.66,49.75s-0.25,4.5,3,2S67.41,80,69.41,78.5","M55.04,51.38c1.71,0.24,4.01-0.03,5.58-0.34c8.5-1.67,15.5-3.17,26.29-4.8c2.66-0.4,4.32-0.05,5.66,0.15","M67.91,27.75c1.34,1.69,1.86,3.7,2.02,5.74C71.75,56.25,79.31,80.13,93.25,91c6.2,4.83,4.53-4.81,4.53-7.84"],"nums":[]},"90":{"paths":["M20.5,14.64c0.49,0.49,1.44,1.59,1.66,2.43c1.09,4.17,1.51,6.88,2.4,11.91c0.2,1.15,0.39,2.26,0.55,3.26","M23.25,16.2c15.2-1.38,58.15-3.72,64.01-4.22c2.74-0.23,4.12,1.39,3.32,3.95c-1.08,3.44-1.82,5.56-3.62,10.4c-0.38,1.02-0.87,1.99-1.32,2.94","M43.25,16.5c0.75,0.75,0.68,1.25,0.85,2.27c0.6,3.64,1.21,7.47,1.4,9.23","M66.25,14.5c0.5,0.75,0.42,2.03,0.29,3.01c-0.54,4.37-0.79,6.62-1.29,9.24","M26.3,30.62c8.83-0.74,51.2-3.49,59.17-3.65","M34.7,38.87c1.09,1.09,1.57,2.82,1.57,4.01c0,1.2,0.07,32.68,0.07,33.28s-0.07,2.47-0.07,3.8","M37.02,40.77c8.15-0.63,32.05-3.03,34.84-3.03c2.89,0,4.19,1.26,4.19,3.7c0,2.44-0.08,19.9-0.06,33.08c0,1.35,0.04,2.86,0.04,4.34","M37.53,52.38c5.97-0.26,31.44-2.43,37.25-2.43","M37.5,64.75C46.25,64,65,62.5,74.59,62.1","M37.76,76.86c8.24-0.48,27.49-1.73,36.87-2.04","M43.77,83c0.23,1.5-0.38,2.82-1.5,3.83C38.75,90,30.5,95.5,21.5,99","M69.84,83.97C75,87.91,80.38,94.38,82.5,98.5"],"nums":[]},"91":{"paths":["M16.88,27.13c1.87,0.37,4.34,0.34,5.62,0.12c7.35-1.23,18.38-2.86,24.74-3.37c1.6-0.13,4.33-0.68,5.89-0.07","M33.9,11.75c1.1,1,1.76,2.5,1.76,3.7c0,0.68,0.2,16.33,0.12,20.55","M17.77,38.44c1.23,0.81,2.01,2.14,2.2,3.32c0.72,4.38,3.12,18.94,3.12,19.29c0,0.4,0.13,1.4,0.26,2.2","M20.76,39.32c8.12-1.32,23.99-3.44,29.06-3.83c2.06-0.16,3.43,1.26,3.15,3.7C52.45,43.78,51,52.5,50,57.5c-0.18,0.89-0.49,2.6-0.49,3.2","M22.87,50.38c6.5-0.88,23-3.25,27.66-3.65","M24.51,61c6.86-0.75,16.99-2.25,24.07-2.95","M10.13,75.13c2.12,0.75,5.25,0.78,6.99,0.5C31,73.38,42.55,71.25,52.62,70.5c1.8-0.13,4.61-0.19,5.51,0.06","M34.65,62c1.11,1.11,1.51,2.5,1.51,3.95c0,5.55-0.01,16.22-0.08,24.8c-0.02,2.07-0.03,3.68-0.05,4.5","M65.6,20.73c0.9,0.9,1.68,2.25,1.73,3.28C69,59.5,64.75,81.5,54.75,93","M67.86,21.83c5.79-1.02,19.48-3.54,20.83-3.83c2.32-0.5,4.58,0.62,4.58,3.29c0,2.46-0.11,49.96-0.11,70.41c0,10.8-6.41,1.8-8.44-0.23","M69.05,40.67c6.45-0.92,15.95-1.92,22.79-2.73","M67.66,60.85c6.53-0.76,16.72-1.72,24.27-2.23"],"nums":[]},"92":{"paths":["M29.75,17.19c1.44,0.62,3.73,0.67,5.26,0.54c8.25-0.69,28.36-3.73,36.79-4.35c2.84-0.21,4.75,1.81,4.31,3.63c-0.76,3.15-1.86,5.86-3.08,10.08","M33.25,32.5c5.64-0.6,27.15-2.94,37.53-3.94c2.49-0.24,4.34-0.4,5.18-0.44","M32.25,18.04c0.73,0.73,1.1,1.77,1.06,2.97C32.5,41.38,27.25,62.25,15,70.58","M62,32.38C68.78,43,78.05,52.08,86.45,58.67c2.46,1.93,4.88,3.69,7.93,4.46","M33.77,54.39c0.92,0.92,1.55,2.02,1.7,3.34c0.55,4.94,2.28,22.35,2.28,22.73c0,0.43,0.14,2.18,0.27,3.05","M36.03,55.57c8.32-0.86,29.01-3.23,30.67-3.33c2.46-0.15,3.54,1.46,3.32,3.29c-0.5,4.24-1.65,16.21-2.24,22.99c-0.08,0.97-0.14,1.41-0.14,2.05","M37.75,67.21c5.25-0.34,24.13-2.34,29.72-2.57","M38.97,79.82c6.44-0.47,19.72-1.71,27.71-2.11","M19.88,92.17c2.37,0.83,5.12,1.08,7.81,0.86c16.94-1.41,35.18-3.53,54.01-3.6c3.18-0.01,5.8,0.32,7.68,1.09"],"nums":[]},"93":{"paths":["M52.99,13.14c0.26,1.61,0,3.47-0.49,4.61C49,26,41.38,39.25,27.56,48.97","M54,23.5c1.75,0.5,3.47,0.6,4.78,0.33c5.22-1.08,10.97-2.58,17.56-4.58c4.26-1.29,6.14,0.55,4.41,4.53C70,48.5,48.62,78.38,17.75,93","M45.25,42.62c4.84,2.36,12.04,9.2,13.25,12.88"],"nums":[]},"94":{"paths":["M52.27,10.5c1.24,1.24,1.92,2.75,1.92,4.26c0,4.29-0.12,5.13-0.12,8.81","M20,27.47c2.58,0.33,5.52,0.3,9.16-0.04c17.5-1.67,34.28-3.92,51.31-4.98c3.54-0.22,5.63-0.21,8.28,0.33","M34.26,36c0.31,2-0.06,3.89-0.76,5.34c-4.44,9.2-10.07,17.85-20.25,29.05","M27.73,55.9c0.77,1.1,1.26,2.51,1.26,3.84c0,8.77,0.17,23.89,0.04,32.77C29,94.78,28.97,96.68,28.97,98","M60.5,32c0.13,1.12,0.18,2.04-0.15,2.89C57.86,41.41,52.87,50.32,45,57","M62.21,39.36c1.04,0.14,2.54,0.26,3.52,0.12c4.52-0.61,8.27-1.61,11.9-3.12c3-1.25,4.38,0.75,3.47,3.02C74.75,55.25,61,78.88,38.25,90","M56.75,49.12c2.73,1.25,7.04,5.14,7.73,7.08","M45,62.75c7.38,0.75,28.23,18.89,38.64,25.59c3.13,2.01,6.66,4,10.36,4.66"],"nums":[]},"95":{"paths":["M45.24,13.5c0.01,1-0.5,2.25-1.43,2.99C39.75,19.75,31.75,23.88,18.75,29","M11.62,44.6c2.63,0.78,5.51,0.5,7.28,0.17c9.98-1.89,22.62-3.29,30.72-4.06c1.29-0.12,3.13-0.21,4.36,0.12","M36.08,26.66c0.95,0.95,1.41,2.84,1.41,4.69c0,3.83,0,40.18-0.04,55.4c-0.01,3.25-0.02,5.59-0.03,6.5","M35.93,43.47c0,1.03-0.71,2.97-1.36,4.2C29.27,57.83,21.15,69.5,10.5,77.5","M41,49.75c4.4,2.51,8.13,7.52,10.5,10.75","M73.3,31.9c0.32,1.22,0.34,2.31-0.06,3.51C68.25,50.5,59.75,65.25,52.08,78.31c-2.12,3.61-1.6,5.03,1.88,3.89C66,78.25,76.62,74.12,88.28,69.98","M82.81,60.54c4.45,4.37,11.49,17.97,12.61,24.77"],"nums":[]},"96":{"paths":["M52.44,11c0.97,0.97,1.69,2.25,1.69,3.68c0,3.42-0.08,4.99-0.08,8.1","M27.09,23.28c0,3.73-2.77,13.98-4.03,16.47","M27.99,27.18C41.88,25,72.75,21.5,79.81,21.2c12.19-0.52,1.14,7.87-0.34,8.63","M32.76,40.23c1.38,0.4,3.92,0.57,5.29,0.4c8.08-1,19.7-3.38,25.59-3.84c2.29-0.18,3.41-0.04,4.83-0.11","M51.26,41.5c0.18,1.1-0.06,2.08-0.72,2.94C47.84,48.63,38.92,55.58,26.5,60.5","M48.07,48.96c8.31,7.92,14.18,25.04,6.92,43.51c-2.42,6.16-8.12,0.9-9.3,0.05","M49,56c0.17,1.16-0.14,2.17-0.92,3.04c-2.78,3.84-10.78,9.86-22.33,14.21","M52.5,65.5c0.21,1.3-0.06,2.45-0.84,3.44c-3.27,5.04-13.97,13.61-29.91,19.56","M76.8,45.3c0.14,1.12-0.2,2.09-1.02,2.91c-2.55,3.35-9.29,8.72-18.05,12.19","M58.79,62.82c3.72,2.92,18.27,15.42,25.25,20.69c2.49,1.88,4.18,3.12,7.08,3.87"],"nums":[]},"97":{"paths":["M52.25,14c0.25,2.28-0.52,3.59-1.8,5.62c-5.76,9.14-17.9,27-39.2,39.88","M54.5,19.25c6.73,7.3,24.09,24.81,32.95,31.91c2.73,2.18,5.61,3.8,9.05,4.59","M37.36,50.16c1.64,0.34,4.04,0.36,4.98,0.25c6.79-0.79,14.29-1.91,19.66-2.4c1.56-0.14,3.25-0.39,4.66,0","M23,65.98c2.12,0.52,4.25,0.64,7.01,0.3c13.77-1.71,30.99-3.66,46.35-3.74c3.04-0.02,4.87,0.14,6.4,0.29","M47.16,66.38c0.62,1.65-0.03,2.93-0.92,4.28c-5.17,7.8-8.02,11.38-14.99,18.84c-2.11,2.25-1.5,4.18,2,3.75c7.35-0.91,28.19-5.83,40.16-7.95","M66.62,77.39c4.52,3.23,11,12.73,13.06,18.82"],"nums":[]},"98":{"paths":["M29.5,15.25c3.41,2.06,6.75,4.75,10,8.75","M15.5,39c2,0.75,3.05,0.8,5.55,0.17c6.2-1.55,15.6-4.05,17.7-4.67c2.5-0.75,4.46,1.23,3,3.5c-4.75,7.38-13.88,18.62-25,28.75","M30.82,55.37C32,56.5,32.21,58,32.21,59.94c0,8.57-0.15,21.05-0.3,29.06c-0.06,3.28-0.12,5.81-0.12,7","M36.25,54.5c3.67,2.41,7.6,6.03,10.75,10.25","M52.13,52.03c1.49,0.39,4.23,0.31,5.71,0.14c7.92-0.91,19.17-2.04,28.02-2.68c2.48-0.18,3.97-0.07,5.22,0.13","M69.31,17.87c1.23,1.23,1.81,3.13,1.81,5.13c0,14.25,0.13,62.57,0.13,63.07","M42.25,88.97c1.92,0.55,5.44,0.76,7.36,0.55c12.39-1.39,28.51-3.64,41.04-4.03c3.2-0.1,6.09,0.14,7.72,0.79"],"nums":[]},"99":{"paths":["M56.81,11.13c1.28,1.28,2.01,2.74,2.01,4.15c0,0.79,0.08,4.65-0.07,9.46","M25.63,27.23c2.62,0.77,4.72,0.67,6.39,0.54C48,26.5,63.11,24.75,84.3,23.04c2.76-0.22,4.44,0.26,5.83,0.53","M28.99,28.5c0.88,0.88,1.18,2,1.16,3.38C29.88,54.88,27.25,78.75,14.5,91","M57.87,32.88c0.93,0.93,1.62,2.62,1.62,4.09c0,3.03-0.21,27.9-0.21,32.77","M60.28,50.84c8.22-0.96,16.22-1.96,22.11-2.82c1.04-0.15,2.96,0,3.8,0.21","M39.49,71.71c1,0.98,1.37,1.56,1.64,3c1.24,6.54,2.21,13.16,3.22,20.24c0.17,1.21,0.33,2.37,0.48,3.45","M41.78,73.18c12.31-1.73,32.97-3.68,39.91-4.33c3.3-0.31,4.47,2.39,4.16,3.79c-1.04,4.67-3.04,13.25-4.41,18.9","M45.8,95.62C51.66,95,67.7,93.74,78,92.83c1.96-0.17,3.7-0.32,5.11-0.44"],"nums":[]},"100":{"paths":["M31.53,14.5c0.06,0.73,0.24,1.94-0.12,2.92c-2.96,8.1-11.79,20.97-21.04,27.95","M33.5,19.5c5.48,2.15,11.9,6.21,15,10.75","M32.79,32.26c0.85,0.85,1.28,2.38,1.28,3.32c0,3.54-0.08,5.92-0.08,8.2","M20.01,46.32c1.61,0.8,2.86,0.43,4.86,0.03c5.87-1.17,15.18-2.91,16.08-3.04c2.3-0.32,2.98,1.17,2.77,2.63c-0.71,4.9-2.07,13.76-2.78,18.54c-0.27,1.86-0.45,3.1-0.45,3.26","M22.71,57.53c4.17-0.91,13.42-2.41,18.53-3.16","M22.37,68.85c5.51-0.98,11.63-1.73,17.21-2.47","M20.37,47.01c0.69,0.69,1.03,1.8,1.03,2.74c0,5.75-0.29,36.68-0.33,38.97C21,92.75,21.5,93.75,26,90.5c2.1-1.52,7-5,12.5-8.25","M37.25,74.25c1.59,2.03,4.09,7.46,5,11.75","M61.5,14.25c0.25,1.12,0.42,2.14,0.18,3.31C60,25.75,55.82,40.12,49,49.5","M58.22,37.74c1.9,0.39,3.14,0.18,4.51-0.14c1.67-0.39,21.21-5.25,22.76-5.6c6.75-1.5,3.5,4.5-3,11.25","M64.85,47.5c0.78,1.5,0.86,2.88,0.62,4.52C63,68.62,57.25,84.5,42.25,95.75","M65.42,60.5c3.56,6.77,15.26,21.56,22.62,29.46c1.89,2.03,3.98,4.66,6.71,5.54"],"nums":[]},"101":{"paths":["M45.82,11.92c0.18,1.08-0.22,2.3-0.66,3.01C42.5,19.25,37,26.33,28.5,31.25","M48.24,16.65c1.38,0.22,3.15,0.08,4.79-0.12c5.59-0.66,9.72-1.28,14.9-2.3c3.15-0.62,4.07,1.15,3.01,3.46c-4.46,9.74-24.82,31.44-44.28,37.66","M40,28.25c2.67,1.56,7,6.5,7.75,9","M58.5,42.25c0.25,1.5-0.11,2.78-0.48,3.6C55.25,52,48.75,59.5,33.75,68.5","M60.42,48.62c1.58,0.13,3.01,0.09,4.6-0.09c5.86-0.66,9.23-1.16,13.48-2.03c3.13-0.64,4.62,1.62,3.48,4.09c-5,10.79-23.61,34.91-54.73,48.16","M48.25,63c2.93,1.73,7.67,7.22,8.5,10"],"nums":[]},"102":{"paths":["M53.46,14c0.9,0.9,1.76,2.23,1.76,4.33c0,12.04-0.01,37.2-0.01,40.65c0,9.77-6.71,2.04-8.21,1.17","M36.65,29.04c0.12,1.26-0.02,2.17-0.58,3.32c-2.85,5.83-11.53,15.7-18.65,20.56","M77,30c7.23,2.73,16.13,9.04,19.25,14.5","M76.75,41c0.14,1.34,0.06,3.54-0.79,5.39C68.67,62.17,49.7,86.63,24,98"],"nums":[]},"103":{"paths":["M11.25,43.25c2.75,0.62,5.54,0.83,9.53,0.5c23.85-2,49.47-4.12,67.35-4.75c4.02-0.14,6.87,0,9.12,0.5","M52.41,12.5c1.42,1.42,2.13,3.25,2.13,5.06c0,17.05-0.14,39.31-0.14,48.94","M31,67.77c1.12,1.12,2,2.73,2.24,4.48c0.61,4.43,1.87,12.12,3.22,20.93c0.2,1.31,0.39,2.59,0.57,3.83","M33.77,69.3c11.97-1.17,36.4-3.39,42.99-3.81c3.74-0.24,5.11,1.39,4.26,4.71c-1.18,4.63-3.81,13.6-5.23,20.06","M37.88,94.42c7.81-0.36,23.99-1.88,35.14-2.65c1.87-0.13,3.61-0.24,5.18-0.32"],"nums":[]},"104":{"paths":["M33.72,12.76c0.88,0.88,1.53,2.49,1.53,4.35c0,2.63,0.01,1.9,0.02,9.04","M18.32,28.69c1.19,0.11,2.61,0.17,3.79,0.03c7.4-0.84,18.02-2.59,25.62-3.22c1.98-0.16,3.19-0.03,4.18,0.02","M23.62,34.38c3.39,4.82,4.03,8.08,4.34,11.36","M45.59,29.5c0.62,1.09,0.38,2.59-0.08,3.75c-1.65,4.12-4.74,10.59-5.88,12.61","M14.17,50.95c1.78,0.27,3.57,0.27,5.34,0.05c7.96-1.02,21.06-2.74,29.12-3.36c1.96-0.15,3.91-0.03,5.87,0.11","M16.76,63.42c0.83,0.22,3.05,0.44,5.23,0.18c8.88-1.09,17.01-2.34,26.08-3.01c2.2-0.16,2.76-0.23,4.13,0","M34.38,51c1.12,1.12,1.5,2.75,1.5,4.22c0,1.31-0.15,24.25-0.25,34.78c-0.02,2.8-0.05,4.69-0.06,5","M34.25,62.84c0,1.41-0.35,2.47-0.87,3.37c-4.25,7.45-12.94,17.12-19.63,21.04","M39.25,68.5c4.71,2.98,7.9,5.97,9.49,8.43","M82.74,17.44c-0.12,0.93-0.46,2.3-1.27,3.21C76.25,26.5,70.5,30.62,61.69,35.7","M59.2,35.14c0.83,0.83,1.53,2.28,1.53,3.96c0,29.15-2.36,38.52-8.98,48.4","M62.89,47.36c1.98-0.11,3.36-0.31,4.54-0.48c7.82-1.13,18.82-2.38,26.29-3.3c1.18-0.15,3.25-0.17,3.99,0","M80.32,48.54c0.95,0.95,1.59,2.21,1.59,3.8c0,0.93,0.24,27.72,0.16,40.16c-0.02,2.33-0.04,4.17-0.06,5.25"],"nums":[]},"105":{"paths":["M55.1,15.28c1.12,1.12,1.58,2.47,1.58,4.14c0,2.46-0.07,5.21-0.07,9.28","M25.38,31.24c2.05,0.5,5.56,0.66,7.6,0.5c13.01-1,33.26-3.37,49.47-3.67c3.41-0.06,5.46,0.24,7.17,0.49","M27.64,32.32c0.48,1.18,0.54,2.27,0.41,4.09C27.25,47.62,24.12,71.5,12,87.25","M59.48,44.99c0.39,1.51,0.14,3.51-0.73,5.26c-6.05,12.1-14,25-22.17,38.22c-1.83,2.95-1.31,4.35,1.97,3.67c9.7-2.01,29.33-6.26,42.83-8.86","M72.56,69.34C77.75,74,85.25,85.5,88,93.75"],"nums":[]},"106":{"paths":["M53.06,13.73c0.92,0.92,1.63,2.6,1.6,3.75c-0.09,3.62-0.09,7.03-0.09,10.33","M26.67,28.85c0,3.6-3.32,13.5-4.83,15.9","M27.53,30.96c12.72-1.58,40.97-4.21,54.14-4.86c9.82-0.48,1.45,6.65-2.17,9.9","M49.87,36.87c0.51,1.45,0.52,3.55,0,5.32c-2.74,9.22-7.03,20.09-13.85,30.42c-1.43,2.17-0.76,2.95,1.26,3.14c8.23,0.75,21.61,4.5,33.74,11.77c4.36,2.61,8.24,5.98,10.24,9.48","M70,50c0.38,1.48,0.22,3.46-0.26,5.13c-3.88,13.52-17.45,34.6-43.24,42.49","M15.13,60.22c2.85,0.74,6.22,0.42,9.12,0.2c11.33-0.85,40.73-4.55,64.72-4.64c2.27-0.01,6.19,0.33,8.03,0.96"],"nums":[]},"107":{"paths":["M51.51,15c1.43,1.43,2.24,3.25,2.24,5.81c0,4.06,0,9.56,0,13.69","M22,37.86c2.62,0.51,4.75,0.34,7,0.16c11.38-0.9,36.13-3.4,50.65-4.26c2.38-0.14,4.86-0.01,6.86,0.4","M32,49c4.75,9.75,8.25,22.5,9.5,31.5","M74,39c0.75,1.38,0.81,3.29,0.5,4.5c-2.88,11.12-8.5,30.38-12.75,42","M15.25,88.8c2.33,0.45,5.89,0.53,7.82,0.39c18.3-1.32,40.31-1.94,64.83-2.75c3.24-0.11,6.14,0.05,8.47,0.88"],"nums":[]},"108":{"paths":["M30.39,16.21c0.61,1.29,0.5,2.73,0.07,4.09C28.5,26.5,25,35.25,18.01,44.16","M28.91,33.73c1.79,0,2.19,0.14,3.08,0c4.13-0.63,8.18-1.52,14.78-2.89c1.91-0.39,3.86-0.47,5.48-0.1","M12.22,57.18c2.49,0.51,4.9,0.46,7.41,0.15c7.62-0.95,19.62-2.58,29.51-3.78c1.72-0.21,3.85-0.05,5.35,0.26","M37.98,36c0.4,1.32,0.59,2.61,0.58,4.24c-0.18,25.01-8.68,42.88-24.75,51.93","M39.25,65.75c6,4.25,11.62,10.88,14.25,16.75","M59,44.94c0.97,0.97,1.74,1.85,2.09,3.35c1.19,4.97,2.18,15.35,3.25,24.19c0.16,1.32,0.31,2.58,0.45,3.77","M61.73,46.38c8.56-1.22,21.16-2.76,27.52-3.48c2.02-0.23,4.12,0.97,3.69,3.33c-0.86,4.66-3.05,17.02-4.36,23.59","M65,73.56c6.55-0.93,14.12-1.62,22.04-2.45c1.14-0.12,2.29-0.24,3.46-0.37"],"nums":[]},"109":{"paths":["M48.38,11.25c4.38,2.5,8.88,7.75,10.38,11.5","M14.88,33.98c2.52,0.54,6.91,0.76,9.42,0.54c22.95-2.02,40.82-4.02,59.99-4.73c4.2-0.16,6.73,0.26,8.83,0.53","M38.63,46.65C40,47,41,47,42.45,46.88c7.06-0.6,18.6-2.27,22.81-2.6c1.86-0.15,3.36-0.15,4.74,0.22","M37.88,61.4c1.5,0.23,2.75,0.35,4.16,0.23c7.68-0.67,20.23-2.28,24.8-2.85c2.16-0.27,3.66-0.15,5.17,0.22","M37,74.75c0.81,0.81,1.4,1.76,1.53,2.77c0.85,6.73,1.9,11.43,2.89,18.45c0.18,1.24,0.35,2.43,0.54,3.53","M39.53,76.74c9.24-1.7,22.59-3.37,30.29-4.25c2.21-0.25,3.55,1.17,3.24,2.32c-0.69,2.52-3.74,12.7-4.94,16.98","M42.2,95.16c6.19-0.53,16.55-1.39,25.32-2.22c1.33-0.13,2.73-0.12,3.95-0.12"],"nums":[]},"110":{"paths":["M26.25,19.11c1.26,1.26,2.03,2.95,2.29,4.64c1.21,8.13,2.4,17.99,3.26,26.47c0.15,1.45,0.29,2.81,0.42,4.03","M28.75,21c18.13-2.25,36-4,48.68-4.52c3.81-0.16,4.75,2.83,4.54,4.23c-0.65,4.39-2.25,17.38-3.9,26.31c-0.28,1.5-0.57,2.9-0.86,4.15","M53.32,19.5c0.84,0.84,1.3,2.42,1.29,3.6c-0.07,6.5,0.06,22.72,0.06,24.65","M31.5,35.75c10.25-1.12,36.75-3.75,47.35-3.97","M33.25,51.25C44.06,49.86,67.5,48,77.33,47.59","M23.11,69.79C22.62,76,20.83,83.92,19,88.42","M34.35,64.42c5.15,15.83,21.36,30.41,47.26,28.12c8.89-0.79,8.39-2.79,3.2-8.1","M55.47,61.5c2.15,4.88,5.87,9.87,7.01,4.47","M83,60.75c3.62,2.5,7.75,6.62,10.25,11.72"],"nums":[]},"111":{"paths":["M54.39,10.75c1.37,1.12,2.13,2.5,2.13,4.14c0,4.86,0.22,13.86,0.22,22.97","M57.65,24.41c8.23-1.41,12.73-2.16,19.44-3.17c1.66-0.25,3.1-0.24,4.15-0.04","M32.24,21.98c0.76,0.77,1.81,1.92,1.91,2.81c0.35,3.2,0.6,9.08,0.77,15.17","M18,41.5c2.84,0.69,5.62,0.68,8.51,0.4c14.37-1.4,40.92-4.27,56.01-5.59c3.09-0.27,6.08-0.29,9.16,0.19","M56.13,42c0.75,0.75,1.22,1.99,1.22,3.5c0,8.5,0,18.47,0,20.94c0,7.06-3.73,3.18-7.1-0.19","M38.75,50.75c0.12,1.1-0.06,1.76-0.62,2.73C35.6,57.9,29.25,63.5,22,68.75","M77,45.5c5.88,2.29,11.62,6.88,14.5,11.51","M76.65,55.64c0.14,0.97-0.09,2.53-0.78,3.91C70.15,70.94,48.14,89.35,25.81,97"],"nums":[]},"112":{"paths":["M30.13,28.92c1.62,0.38,4.6,0.57,6.21,0.38C47.25,28,60.75,26,70.08,25.16c2.69-0.24,4.32,0.18,5.67,0.37","M52.01,12.37c1.25,1.25,2.05,2.85,2.05,5.01c0,4.58-0.06,25.5-0.06,26.37","M15.13,48.05c2.29,0.69,6.48,0.95,8.77,0.69c24.84-2.74,36-4.24,60.98-6.45c3.79-0.33,6.35,0.08,8.25,0.43","M53.12,49c1.13,1.13,1.78,3.13,1.78,4.75c0,6.38-0.15,21.5-0.15,27","M56.5,63.5c7.75-1,15.25-2.09,17.84-2.09c1.57,0,2.5,0.18,3.29,0.37","M36.75,60.25c0.11,1.43-0.01,2.77-0.41,4.15c-2.01,6.95-8.97,19.48-20.84,28.1","M33.75,73.5c10.2,2.44,40.07,16.59,49.72,18.89C86.44,93.1,90.1,93.73,93,94"],"nums":[]},"113":{"paths":["M30.88,19.88c0.2,2.01-0.06,4.65-0.72,6.38c-4.2,11-8.54,20.32-18.16,33.71","M26.03,41c0.72,0.75,1.25,1.94,1.25,3.23c0,11.62-0.19,33.52-0.26,45.4c-0.02,2.58-0.02,4.7-0.02,6.12","M55.25,15.88c5.64,3.21,9.5,6.62,12.56,11.66","M43,41.32c1.75,0.31,3.75,0.22,5.87,0.03c11-0.97,23.69-2.1,36.3-2.56c1.72-0.06,3.28,0.09,4.7,0.46","M64.25,42.59c1,1.07,1.5,2.41,1.5,3.96c0,5.98,0.5,35.17,0.25,41.15","M45.25,63.69c1.03,0.53,4.42,0.34,5.47,0.23c12.58-1.32,17.02-1.73,31.14-2.61c1.28-0.08,4.1-0.22,6.02,0.25","M35.5,90.36c2.36,0.52,5.24,0.51,7.94,0.25c13.02-1.23,35.55-2.61,47.17-2.65c2.83-0.01,6.23,0.45,7.64,0.88"],"nums":[]},"114":{"paths":["M52.29,12c0.96,0.75,1.7,2,1.7,3.64c0,3.36-0.08,7.61-0.08,10.67","M27.07,27.75c0,3.34-1.57,8.5-4.63,15.25","M27.65,30c18.85-2.75,40.6-5.12,52.95-5.75c9.9-0.5,4.15,5-0.6,8.75","M41.51,39c0.24,1.5-0.01,2.38-0.67,3.76C38.17,48.4,33.38,55.88,25,61.25","M59.76,32.97c0.94,1.02,1.43,2.47,1.49,4.03c0.12,3.47,0.06,6.75,0.06,9.48c0,5.77,1.69,7.33,11.45,7.33c5.5,0,10.54-1.04,12.25-1.56","M32.29,68.97c2.46,1.03,5.63,0.46,7.97,0.22c7.7-0.76,18.13-2.01,27.36-2.76c2.53-0.21,5.16-0.53,7.62,0.32","M53.08,70.45c0.67,0.8,0.96,2.05,0.96,3.5c0,5.56-0.1,14.66-0.1,16.3","M19.5,92.55c3.17,1.27,6.19,1,9.52,0.7c13.57-1.2,37.71-3.53,54.11-4.35c3.19-0.16,6.33-0.28,9.37,0.9"],"nums":[]},"115":{"paths":["M45.93,17.66c1.02,1.02,1.67,2.55,1.67,4.3c0,21.04,2.53,45.54-8.1,58.79","M48.49,18.95c9.79-1.25,32.29-4.39,33.41-4.45c4.34-0.24,5.42,1.26,5.42,5.64c0,1.93,0.17,52.16,0.17,56.6c0,9.53-5.28,4.86-8.4,1.69","M55.43,31.42c0.83,0.25,2.88,0.54,3.72,0.51c4.54-0.18,13.51-1.92,16.84-2.23c1.39-0.13,2.22-0.07,2.91,0.03","M65.84,22.3c0.99,0.99,1.51,2.32,1.51,3.39c0,3.19-0.07,10.44-0.07,16.81","M53.61,44.53c1,0.35,2.64,0.41,4.31,0.23C65,44,70.38,43.38,77.01,42.4c1.84-0.27,3.25-0.4,4.81-0.26","M56.17,53.75c1.08,0.75,1.6,2.01,1.71,2.97c0.5,4.53,1.05,6.63,1.48,10.27c0.17,1.46,0.3,2.58,0.34,2.94","M58.6,55.4c5.86-1.39,13.69-2.83,16.29-3.02c1.73-0.13,2.48,1,2.28,2.58c-0.38,2.92-1.34,5.94-2.12,9.61","M60.65,67.64c2.32-0.44,8.3-1.1,13.1-1.63c1.43-0.16,2.69-0.28,3.61-0.34","M20.71,19c3.1,1.41,8.02,5.8,8.79,8","M13.25,54.95c2.25,0.92,4.29,0.84,5.25,0.48c2.5-0.93,8.31-4.06,9.75-4.68c2.88-1.24,4.14,0.9,1.5,3.78c-6.38,6.98-6,8.23-0.75,14.1c1.83,2.04,2.03,3.44-1.5,6.12c-5.25,4-7.5,5.75-10.75,8.5","M13.75,85.75c4.12-0.88,10.41-0.97,15-0.5c7.25,0.75,29.97,5.13,34.5,6c13,2.5,21.25,4.5,30.25,2.75"],"nums":[]},"116":{"paths":["M48,13c0.14,1.21-0.07,2.22-0.59,3.32C45.08,21.29,37,30.31,26.25,36","M49,19.13c1.25,0.37,2.35,0.4,3.8,0.24c4.73-0.53,10.95-1.37,14.14-2.13c2.5-0.6,3.69,1.64,2.06,3.51c-4.94,5.7-9.5,11.12-14.25,17.25","M27.49,40.98c1.2,1.2,1.88,2.4,2.11,3.82c0.85,5.2,2.43,14.61,3.41,22.71c0.17,1.36,0.32,2.69,0.47,3.96","M30.27,42.78C45.25,40.62,67,37.75,78.41,37.3c3.85-0.15,5.83,1.46,5.59,3.95c-0.5,5.12-1.85,15.04-3.39,23.73c-0.2,1.15-0.41,2.25-0.61,3.27","M53.75,41.5c1,0.75,1.12,1.88,1.16,2.98C55.13,50.39,55,65.45,55,66.25","M32.47,55.61C43.5,54.38,69.88,52,81.21,51.64","M34.2,69.54c12.92-1.29,30.42-3.04,45.8-3.79","M26.25,81c0,5.25-5.75,13-7.25,14.5","M42.52,79.08c3.15,2.76,6.15,10.84,6.94,15.13","M62.37,77.83c3.15,2.76,8.15,11.34,8.93,15.63","M84.27,78.58c4.16,2.63,10.75,10.8,11.79,14.88"],"nums":[]},"117":{"paths":["M20.25,20c3.03,0.85,6.17,0.58,9.24,0.21c14.62-1.76,31.45-3.95,48.12-5.06c3.33-0.22,6.59-0.2,9.89,0.35","M36.68,22.5c1.1,1.1,1.64,2.71,1.64,4.73c0,1.6-0.33,40.02-0.33,41.52","M39.5,35.5c6.75-0.88,24-2.75,32.25-3.25","M39.25,51.25c7-0.5,24.62-2.75,32.25-3","M17.25,71c0.75,1.12,2.01,1.81,3.75,1.5c7-1.25,48-8.75,58.75-10.75","M71,18.5c1,1,1.75,2.5,1.75,4.25c0,1.05,0.18,44.73,0.23,64.75c0.01,3.74,0.02,6.64,0.02,8.25"],"nums":[]},"118":{"paths":["M31.88,16.62c0.09,1.21-0.06,2.37-0.46,3.49c-2.02,5.97-11.23,20.64-19.19,27.51","M33.89,22.96c4.29,1.91,9.77,6.98,11.86,11.79","M20.14,43.37c1.4,0.38,2.79,0.43,4.16,0.13c3.91-0.66,7.79-1.31,12.65-1.88c1.43-0.25,2.86-0.2,4.29,0.13","M13.59,59.06c1.86,0.37,3.71,0.38,5.53,0.01c6.83-1.12,13.65-2.24,21.31-3.13c1.81-0.26,3.64-0.25,5.47,0.04","M30.19,44.94c0.68,0.77,1.18,2.18,1.18,3.61c0,4.3-0.08,27.08-0.08,35.02","M15.25,68.88c4.01,3.78,5.97,7.87,6.79,10.07","M43.67,62.92c0.23,1.04,0.06,1.95-0.5,2.72c-1.63,2.68-3.53,5.9-5.25,7.89","M15,91c1.7,0.77,3.22,0.71,4.56-0.18c5.59-2.95,13.54-6.92,25.69-14.07","M53.19,21.84c1.81,0.79,4.98,0.86,6.42,0.59c5.21-0.99,12.18-2.18,16.36-2.88c2.8-0.47,4.28,0.83,4.15,3.21c-0.26,4.63-1.23,13.89-2.04,19.9c-0.09,0.67-0.68,4.48-0.83,5.11","M56.11,36c4.82-0.55,17.25-2.73,21.89-3.17","M56.26,48.89c7.36-1.52,12.97-2.15,20.15-3","M53.44,22.34c0.98,0.98,1.46,2.46,1.46,3.59c0,5.32-0.03,57.86-0.03,60.61c0,5.08,0.62,5.83,4.12,2.33c2.3-2.3,6.75-7.52,8.94-10","M85.1,49.19c0,1.13-0.53,2.62-1.56,3.54C81.12,54.88,72.75,61,70,62.5","M57.19,57.81c4.45,0,22.55,21.18,30.17,26.32c3.74,2.52,5.69,3.46,8.14,4.03"],"nums":[]},"119":{"paths":["M49.38,14.88c2.61,1.78,6.73,7.3,7.38,10.06","M77.25,12.5c0.06,0.84-0.03,1.66-0.37,2.42c-1.38,3.08-3.38,6.7-6.63,10.2","M42.06,32.6c1.75,0.45,4.97,0.38,6.7,0.2c9.99-1.05,25.86-2.93,36.82-3.2c2.91-0.07,4.8,0.15,6.12,0.44","M64.26,33.62c0.25,0.1-0.23,1.75-0.39,2.04c-1.03,1.93-2.08,4.55-4.5,7.09","M51.06,43.52c0.77,0.77,1.13,1.71,1.13,2.82c0,0.9-0.1,22.98-0.06,31.9c0.01,2.08,0.03,3.45,0.06,3.66","M53.01,45.09c6.24-0.71,22.66-2.75,24.6-2.88c1.96-0.14,3.35,0.55,3.35,2.81c0,1.08-0.57,23.4-0.8,32.24c-0.05,2-0.09,3.28-0.12,3.43","M52.9,55.9c6.1-0.4,20.85-2.15,26.64-2.34","M53.11,67.65c6.85-0.47,19.47-1.75,26.13-1.75","M53.36,79.25c5.14,0,18.66-1.07,25.31-1.07","M19.75,20c3.38,1.75,8,6.12,9.5,8.75","M13,51.53c2.25,0.86,3.75,0.43,4.75,0.22s9-3.47,10.5-3.9c2.96-0.85,4.22,0.21,2.44,3.03c-6.56,10.38-6.81,8.5-0.11,14.4c2.39,2.1,2.15,3.52-0.57,5.48C25.5,74,21.75,76.25,17.5,79.04","M12.5,81.71c3.11-0.47,9.22-0.87,13.97-0.71c7.15,0.25,31.13,8.25,35.71,9.46C74.61,93.76,81.62,95.5,91,96.05"],"nums":[]},"120":{"paths":["M16.24,17.12c0.76,0.63,1.5,1.69,1.49,2.88c-0.04,7.8-0.57,24.25-0.67,34.5c-0.02,2.35,0.09,3.32-0.31,5.75","M18.23,18.15c4.39-0.65,17.37-2.21,22.41-2.87c1.63-0.21,3.26-0.51,4.9-0.21","M30.31,17.82c0.49,0.49,0.95,1.46,0.95,2.49c0,6.17-0.25,26.44-0.25,35.66","M18.41,32.09c5.46-0.51,16.44-2.11,21.13-2.77c1.19-0.17,3.34-0.57,4.56-0.25","M18.51,44.88c5.61-0.52,16.7-1.95,21.02-2.57c1.15-0.17,3.05-0.71,4.17-0.2","M17.74,59.65c6.17-1.41,20.29-4.04,23.68-4.63c4.33-0.76,4.19,2.81,3.95,6.45C44.7,71.81,42.59,83.13,39.75,90c-3,7.25-5.62,1.62-7.21-0.86","M9.79,73.5c0.28,6.41-0.57,12.04-0.87,13.32","M17.5,71.5c1.08,2.1,2,4.75,2.25,8.5","M25.44,68.22C26,69.25,28,72.64,28.25,76","M32.75,65.25c1.25,2.01,3.3,4.09,3.75,6.75","M55.22,20.32c1.16,0.77,2.9,0.9,4.14,0.79c7.4-0.61,19.18-2.64,21.85-2.97c3.3-0.4,4.77,1.69,4.42,3.94C84.97,26.2,83.6,34.25,82,40.32","M58.61,44.25c3.51-0.38,13.46-1.53,20.43-2.42c2.36-0.3,3.58-0.33,5.1-0.09","M56.84,21.12c0.91,0.88,1.04,2.43,1.05,3.38c0.67,41.32-3.54,54.77-10.14,66.5","M64.28,44.75c5.1,9.38,16.09,30.23,25.17,40.55c2.13,2.42,4.99,5.29,8.05,6.45"],"nums":[]}};
+const byN = {}; DATA.forEach(e => byN[e.n] = e);
+const LS_KEY = "mlc-n5-flashcards-v1";
+const LS_SESSION = "mlc-n5-flashcards-session-v1";
+
+let progress = { mastered: [], weak: [], showExamples: true };
+try { const p = JSON.parse(localStorage.getItem(LS_KEY)); if (p && Array.isArray(p.mastered)) progress = Object.assign(progress, p); } catch(e){}
+function saveProgress(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(progress)); }catch(e){} }
+function saveSession(){ try{
+  if (session && session.queue.length) localStorage.setItem(LS_SESSION, JSON.stringify({queue:session.queue, total:session.total, correct:[...session.correct]}));
+  else localStorage.removeItem(LS_SESSION);
+}catch(e){} }
+function loadSession(){ try{ const s = JSON.parse(localStorage.getItem(LS_SESSION)); if (s && Array.isArray(s.queue) && s.queue.length) return s; }catch(e){} return null; }
+
+let session = null; // {queue:[id...], total, correct:Set}
+let flipped = false;
+let animTimers = [];
+
+const $ = id => document.getElementById(id);
+const views = ["home","study","write","done"];
+function showView(v){ views.forEach(x => $("view-"+x).classList.toggle("hidden", x !== v)); window.scrollTo(0,0); }
+
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function renderHome(){
+  $("stat-mastered").textContent = progress.mastered.length;
+  $("stat-weak").textContent = progress.weak.length;
+  $("stats-mini").innerHTML = "✓ <b>" + progress.mastered.length + "</b>/120 mastered<br>🔁 <b>" + progress.weak.length + "</b> weak";
+  $("opt-examples").checked = progress.showExamples;
+  const saved = loadSession();
+  $("btn-resume").classList.toggle("hidden", !saved);
+  if (saved) $("btn-resume").textContent = "↩ Resume saved session (" + saved.queue.length + " cards left)";
+  $("btn-review-weak").classList.toggle("hidden", progress.weak.length === 0);
+  $("weak-count").textContent = progress.weak.length;
+  showView("home");
+}
+
+function startSession(ids, resumed){
+  session = { queue: ids.slice(), total: resumed ? resumed.total : ids.length,
+              correct: new Set(resumed ? resumed.correct : []) };
+  saveSession();
+  showView("study");
+  renderCard();
+}
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function renderCard(){
+  flipped = false;
+  $("flip").classList.remove("flipped");
+  if (!session || !session.queue.length) { finishSession(); return; }
+  const id = session.queue[0];
+  const e = byN[id];
+  $("front-kanji").textContent = e.k;
+  $("back-kanji").textContent = e.k;
+
+  let rh = "";
+  const rrow = (label, cls, arr) => {
+    if (!arr || !arr.length) return "";
+    const vals = arr.map(r => `<span class="${r.s ? "starred" : ""}">${esc(r.t)}</span>`).join("、");
+    return `<div class="rrow"><div class="rlabel ${cls}">${label}</div><div class="rvalues">${vals}</div></div>`;
+  };
+  rh += rrow("くん Kun", "kun", e.kun);
+  rh += rrow("オン On", "on", e.on);
+  if (e.note) rh += `<div class="rnote">${esc(e.note)}</div>`;
+  $("back-readings").innerHTML = rh;
+
+  let vh = "";
+  if (e.vocab && e.vocab.length) {
+    vh = e.vocab.map(v => {
+      const ex = (progress.showExamples && v.ex) ? `<div class="vex">${v.ex}</div>` : "";
+      return `<div class="vrow"><div class="vhead"><span class="vword">${v.s ? '<span class="vstar">★</span>' : ''}${esc(v.w)}</span><span class="vread">${esc(v.r)}</span><span class="vgloss">${esc(v.g)}</span></div>${ex}</div>`;
+    }).join("");
+  } else {
+    vh = `<div class="vrow"><span class="vgloss">No vocab in the book for this kanji — it is learnt as a reading component for later words.</span></div>`;
+  }
+  $("back-vocab").innerHTML = vh;
+  $("back-face").scrollTop = 0;
+
+  $("btn-correct").classList.add("disabled");
+  $("btn-later").classList.add("disabled");
+
+  const pct = session.total ? Math.round(100 * session.correct.size / session.total) : 0;
+  $("progress-fill").style.width = pct + "%";
+  $("progress-text").innerHTML = "✓ <b>" + session.correct.size + "</b> / " + session.total +
+    " mastered · 🔁 <b>" + session.queue.length + "</b> cards left in queue";
+}
+
+function flipCard(){
+  if (!session || !session.queue.length) return;
+  flipped = !flipped;
+  $("flip").classList.toggle("flipped", flipped);
+  $("btn-correct").classList.toggle("disabled", !flipped);
+  $("btn-later").classList.toggle("disabled", !flipped);
+  if (flipped) $("back-face").scrollTop = 0;
+}
+
+function markCorrect(){
+  if (!flipped || !session || !session.queue.length) return;
+  const id = session.queue.shift();
+  session.correct.add(id);
+  if (!progress.mastered.includes(id)) progress.mastered.push(id);
+  progress.weak = progress.weak.filter(x => x !== id);
+  saveProgress(); saveSession();
+  renderCard();
+}
+function markLater(){
+  if (!flipped || !session || !session.queue.length) return;
+  const id = session.queue.shift();
+  const pos = Math.min(5, session.queue.length);
+  session.queue.splice(pos, 0, id);
+  if (!progress.weak.includes(id)) progress.weak.push(id);
+  saveProgress(); saveSession();
+  renderCard();
+}
+
+function finishSession(){
+  const weakIds = session ? session.queue.filter((v,i,a)=>a.indexOf(v)===i) : [];
+  const got = session ? session.correct.size : 0;
+  saveSession(); // clears stored session (queue empty)
+  session = null;
+  $("done-correct").textContent = got;
+  $("done-weak").textContent = weakIds.length;
+  $("done-sub").textContent = weakIds.length
+    ? "Almost there — the cards below are saved to your weak pile and will repeat until you get them right."
+    : "Every card in that deck was read correctly at least once. Excellent work!";
+  const chips = $("done-weak-chips");
+  chips.innerHTML = weakIds.map(id => `<span class="chip">${esc(byN[id].k)}</span>`).join("");
+  $("done-weak-lab").classList.toggle("hidden", weakIds.length === 0);
+  $("btn-again-weak").classList.toggle("hidden", progress.weak.length === 0);
+  renderHomeStatsOnly();
+  showView("done");
+}
+function renderHomeStatsOnly(){
+  $("stat-mastered").textContent = progress.mastered.length;
+  $("stat-weak").textContent = progress.weak.length;
+  $("stats-mini").innerHTML = "✓ <b>" + progress.mastered.length + "</b>/120 mastered<br>🔁 <b>" + progress.weak.length + "</b> weak";
+}
+
+/* ---- stroke order modal ---- */
+function stopAnim(){ animTimers.forEach(clearTimeout); animTimers = []; }
+function buildStrokeSVG(n){
+  const st = STROKES[n];
+  if (!st) return "<p>(no stroke data)</p>";
+  let s = `<svg viewBox="0 0 109 109" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stroke order diagram">`;
+  st.paths.forEach((d,i) => { s += `<path class="stroke-path" data-i="${i}" d="${d}" fill="none" stroke="#1f2a44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; });
+  (st.nums||[]).forEach(([x,y,t]) => { s += `<text x="${x}" y="${y}" font-family="serif" font-size="8" fill="#c73e2c">${t}</text>`; });
+  s += "</svg>";
+  return s;
+}
+function animateStrokes(){
+  stopAnim();
+  const paths = document.querySelectorAll("#modal-svg .stroke-path");
+  paths.forEach(pth => {
+    const len = (typeof pth.getTotalLength === "function") ? pth.getTotalLength() : 100;
+    pth.style.transition = "none";
+    pth.style.strokeDasharray = len;
+    pth.style.strokeDashoffset = len;
+  });
+  paths.forEach((pth, i) => {
+    const t = setTimeout(() => {
+      pth.style.transition = "stroke-dashoffset .45s ease-in-out";
+      pth.style.strokeDashoffset = "0";
+    }, 120 + i * 480);
+    animTimers.push(t);
+  });
+}
+function openStrokeModal(){
+  if (!session || !session.queue.length) return;
+  const e = byN[session.queue[0]];
+  $("modal-kanji").textContent = "・ " + e.k;
+  $("modal-svg").innerHTML = buildStrokeSVG(e.n);
+  $("stroke-modal").classList.remove("hidden");
+  animateStrokes();
+}
+function closeStrokeModal(){ stopAnim(); $("stroke-modal").classList.add("hidden"); }
+
+/* ---- writing practice ---- */
+const SVGNS = "http://www.w3.org/2000/svg";
+let write = null; // {n, mode, samples, current, user:[], scores:[], mistakes, drawing, peek, locked, done}
+let writeTimers = [];
+function stopWriteAnim(){ writeTimers.forEach(clearTimeout); writeTimers = []; }
+function svgEl(tag, attrs){ const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
+function fmtP(p){ return p.x.toFixed(1) + "," + p.y.toFixed(1); }
+function smoothPath(pts){
+  if (!pts.length) return "";
+  if (pts.length === 1) return "M" + fmtP(pts[0]) + "L" + (pts[0].x + 0.1).toFixed(1) + "," + pts[0].y.toFixed(1);
+  let d = "M" + fmtP(pts[0]);
+  if (pts.length === 2) return d + "L" + fmtP(pts[1]);
+  for (let i = 1; i < pts.length - 1; i++){
+    const m = { x: (pts[i].x + pts[i+1].x) / 2, y: (pts[i].y + pts[i+1].y) / 2 };
+    d += "Q" + fmtP(pts[i]) + " " + fmtP(m);
+  }
+  return d + "L" + fmtP(pts[pts.length - 1]);
+}
+/* Sample a KanjiVG path (M/L/H/V/C/S/Q/T cubics) into points — no geometry APIs needed. */
+function samplePath(d){
+  const toks = d.match(/[MmLlHhVvCcSsQqTtAaZz]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+  const pts = []; let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, pcx = null, pcy = null;
+  const num = () => parseFloat(toks[i++]);
+  const push = (px, py) => { if (!pts.length || Math.hypot(px - pts[pts.length-1].x, py - pts[pts.length-1].y) > 0.8) pts.push({x:px, y:py}); };
+  const lineTo = (nx, ny) => { const st = Math.max(2, Math.ceil(Math.hypot(nx-x, ny-y) / 4)); for (let s = 1; s <= st; s++) push(x + (nx-x)*s/st, y + (ny-y)*s/st); x = nx; y = ny; };
+  const cubic = (a,b,c,dd,nx,ny) => {
+    const st = Math.max(4, Math.ceil((Math.hypot(a-x,b-y) + Math.hypot(c-a,dd-b) + Math.hypot(nx-c,ny-dd)) / 4));
+    for (let s = 1; s <= st; s++){ const t = s/st, u = 1-t;
+      push(u*u*u*x + 3*u*u*t*a + 3*u*t*t*c + t*t*t*nx, u*u*u*y + 3*u*u*t*b + 3*u*t*t*dd + t*t*t*ny); }
+    pcx = c; pcy = dd; x = nx; y = ny;
+  };
+  const quad = (a,b,nx,ny) => {
+    const st = Math.max(3, Math.ceil((Math.hypot(a-x,b-y) + Math.hypot(nx-a,ny-b)) / 4));
+    for (let s = 1; s <= st; s++){ const t = s/st, u = 1-t; push(u*u*x + 2*u*t*a + t*t*nx, u*u*y + 2*u*t*b + t*t*ny); }
+    pcx = a; pcy = b; x = nx; y = ny;
+  };
+  while (i < toks.length){
+    const tok = toks[i];
+    if (/[A-Za-z]/.test(tok)){ cmd = tok; i++; if (cmd === "Z" || cmd === "z"){ lineTo(sx, sy); continue; } }
+    if (!cmd) break;
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    if (C === "M"){ let nx = num(), ny = num(); if (rel){ nx += x; ny += y; } x = sx = nx; y = sy = ny; push(x, y); pcx = null; cmd = rel ? "l" : "L"; }
+    else if (C === "L"){ let nx = num(), ny = num(); if (rel){ nx += x; ny += y; } lineTo(nx, ny); pcx = null; }
+    else if (C === "H"){ let nx = num(); if (rel) nx += x; lineTo(nx, y); pcx = null; }
+    else if (C === "V"){ let ny = num(); if (rel) ny += y; lineTo(x, ny); pcx = null; }
+    else if (C === "C"){ let a = num(), b = num(), c = num(), dd = num(), nx = num(), ny = num(); if (rel){ a += x; b += y; c += x; dd += y; nx += x; ny += y; } cubic(a,b,c,dd,nx,ny); }
+    else if (C === "S"){ let c = num(), dd = num(), nx = num(), ny = num(); const a = pcx === null ? x : 2*x - pcx, b = pcy === null ? y : 2*y - pcy; if (rel){ c += x; dd += y; nx += x; ny += y; } cubic(a,b,c,dd,nx,ny); }
+    else if (C === "Q"){ let a = num(), b = num(), nx = num(), ny = num(); if (rel){ a += x; b += y; nx += x; ny += y; } quad(a,b,nx,ny); }
+    else if (C === "T"){ let nx = num(), ny = num(); const a = pcx === null ? x : 2*x - pcx, b = pcy === null ? y : 2*y - pcy; if (rel){ nx += x; ny += y; } quad(a,b,nx,ny); }
+    else if (C === "A"){ num(); num(); num(); num(); num(); let nx = num(), ny = num(); if (rel){ nx += x; ny += y; } lineTo(nx, ny); pcx = null; }
+    else i++;
+  }
+  return pts;
+}
+function pathLen(pts){ let t = 0; for (let i = 1; i < pts.length; i++) t += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y); return t; }
+function resample(pts, n){
+  if (!pts.length) return [];
+  if (pts.length === 1) return Array(n).fill(pts[0]);
+  const lens = [0]; let total = 0;
+  for (let i = 1; i < pts.length; i++){ total += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y); lens.push(total); }
+  if (!total) return Array(n).fill(pts[0]);
+  const out = []; let seg = 1;
+  for (let k = 0; k < n; k++){
+    const target = total * k / (n - 1);
+    while (seg < lens.length - 1 && lens[seg] < target) seg++;
+    const l0 = lens[seg-1], l1 = lens[seg], t = l1 > l0 ? (target - l0) / (l1 - l0) : 0;
+    out.push({ x: pts[seg-1].x + (pts[seg].x - pts[seg-1].x) * t, y: pts[seg-1].y + (pts[seg].y - pts[seg-1].y) * t });
+  }
+  return out;
+}
+/* Forgiving scoring: approximate strokes pass. */
+function scoreStroke(userPts, expPts){
+  const bad = { ok:false, score:0, reason:"short", startD:999, endD:999, chamfer:999 };
+  if (!userPts || userPts.length < 2 || !expPts.length) return bad;
+  const uLen = pathLen(userPts), eLen = pathLen(expPts);
+  if (uLen < 4) return bad;
+  const N = 20, U = resample(userPts, N), E = resample(expPts, N);
+  const d0 = Math.hypot(U[0].x - E[0].x, U[0].y - E[0].y);
+  const d1 = Math.hypot(U[N-1].x - E[N-1].x, U[N-1].y - E[N-1].y);
+  let pair = 0; for (let k = 0; k < N; k++) pair += Math.hypot(U[k].x - E[k].x, U[k].y - E[k].y); pair /= N;
+  const cham = (A, B) => { let s = 0; for (const a of A){ let m = 1e9; for (const b of B) m = Math.min(m, Math.hypot(a.x-b.x, a.y-b.y)); s += m; } return s / A.length; };
+  const shape = (cham(U, E) + cham(E, U)) / 2;
+  const ratio = uLen / eLen;
+  const ok = shape <= 11 && d0 <= 26 && d1 <= 26 && pair <= 20 && ratio >= 0.45 && ratio <= 2.4;
+  const score = Math.max(5, Math.min(100, Math.round(100 - shape*2.4 - Math.max(0, d0-8)*0.7 - Math.max(0, d1-8)*0.7 - Math.abs(ratio-1)*18)));
+  return { ok, score, startD:d0, endD:d1, chamfer:shape, pair, reason: ok ? "" : (d0 > 26 ? "start" : shape > 11 ? "shape" : d1 > 26 ? "end" : "shape") };
+}
+function setWriteStatus(msg, cls){ const el = $("write-status"); el.textContent = msg || ""; el.className = "write-status" + (cls ? " " + cls : ""); }
+function defaultWriteStatus(){
+  if (!write) return "";
+  const N = write.samples.length;
+  if (write.done) return "Kanji complete!";
+  if (write.mode === "watch") return "Watch the stroke order, then switch to Trace.";
+  if (write.mode === "trace") return "Trace over the guide — stroke " + (write.current + 1) + " of " + N + ".";
+  if (write.mode === "ghost") return "Only a faint guide now — stroke " + (write.current + 1) + " of " + N + ".";
+  return "No guide — write from memory. Hold Peek if you need a look.";
+}
+function renderWriteGuide(){
+  if (!write) return;
+  stopWriteAnim();
+  const st = STROKES[write.n], N = st.paths.length, cur = write.current;
+  const grid = $("w-grid"); grid.innerHTML = "";
+  if ($("w-opt-grid").checked){
+    [36.33, 72.66].forEach(v => {
+      grid.appendChild(svgEl("line", { x1:v, y1:0, x2:v, y2:109, stroke:"#e7dfca", "stroke-width":0.8 }));
+      grid.appendChild(svgEl("line", { x1:0, y1:v, x2:109, y2:v, stroke:"#e7dfca", "stroke-width":0.8 }));
+    });
+    grid.appendChild(svgEl("rect", { x:0.5, y:0.5, width:108, height:108, fill:"none", stroke:"#e7dfca", "stroke-width":0.8 }));
+  }
+  const model = $("w-model"); model.innerHTML = "";
+  const showModel = write.mode !== "memory" || write.peek;
+  if (showModel){
+    st.paths.forEach((d, i) => {
+      let stroke = "#1f2a44", op = 1, wdt = 3;
+      if (write.done){ op = 0.25; }
+      else if (write.mode === "trace"){ if (i === cur){ stroke = "#c73e2c"; op = 0.35; wdt = 5; } else op = 0.18; }
+      else if (write.mode === "ghost"){ if (i === cur){ stroke = "#c73e2c"; op = 0.3; wdt = 4.5; } else op = 0.16; }
+      else if (write.mode === "memory"){ if (i === cur){ stroke = "#c73e2c"; op = 0.55; wdt = 4; } else op = 0.45; }
+      const p = svgEl("path", { d, fill:"none", stroke, "stroke-width":wdt, "stroke-linecap":"round", "stroke-linejoin":"round", opacity:op, "class":"w-model-path" });
+      p.setAttribute("data-i", i);
+      model.appendChild(p);
+    });
+  }
+  const startG = $("w-start"); startG.innerHTML = "";
+  if (showModel && write.mode !== "watch" && !write.done && cur < N && write.samples[cur].length){
+    const s = write.samples[cur][0];
+    startG.appendChild(svgEl("circle", { cx:s.x, cy:s.y, r:3.4, fill:"#c73e2c", stroke:"#fff", "stroke-width":1.2 }));
+  }
+  const nums = $("w-nums"); nums.innerHTML = "";
+  if ($("w-opt-nums").checked && showModel && write.mode !== "watch"){
+    write.samples.forEach((smp, i) => {
+      if (!smp.length) return;
+      const t = svgEl("text", { x:Math.max(0, smp[0].x - 1), y:Math.max(7, smp[0].y - 3), "font-size":9, "font-weight":"bold", fill:"#c73e2c", "font-family":"sans-serif" });
+      t.textContent = String(i + 1);
+      nums.appendChild(t);
+    });
+  }
+  const userG = $("w-user"); userG.innerHTML = "";
+  write.user.forEach(u => userG.appendChild(svgEl("path", { d:u.d, fill:"none", stroke:"#1f2a44", "stroke-width":3.5, "stroke-linecap":"round", "stroke-linejoin":"round" })));
+  const cp = $("w-current"); cp.setAttribute("d", ""); cp.setAttribute("stroke", "#1f2a44");
+  $("write-dots").innerHTML = write.samples.map((s, i) =>
+    `<div class="wdot${i < cur || write.done ? " done" : (i === cur ? " now" : "")}">${i + 1}</div>`).join("");
+  $("w-peek").classList.toggle("hidden", write.mode !== "memory" || write.done);
+}
+function animateWrite(){
+  if (!write) return;
+  stopWriteAnim();
+  const paths = Array.from(document.querySelectorAll("#w-model .w-model-path"));
+  paths.forEach((p, i) => {
+    const len = pathLen(write.samples[+p.getAttribute("data-i")]) || 100;
+    p.style.transition = "none"; p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+  });
+  paths.forEach((p, i) => {
+    const t = setTimeout(() => { p.style.transition = "stroke-dashoffset .5s ease-in-out"; p.style.strokeDashoffset = "0"; }, 100 + i * 520);
+    writeTimers.push(t);
+  });
+}
+function setWriteMode(m){
+  if (!write) return;
+  write.mode = m; write.peek = false;
+  $("w-peek").classList.remove("peek-on");
+  document.querySelectorAll("#write-modes .mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  renderWriteGuide();
+  setWriteStatus(defaultWriteStatus());
+  if (m === "watch") animateWrite();
+}
+function openWrite(n, mode){
+  const e = byN[n], st = STROKES[n];
+  if (!e || !st) return;
+  stopWriteAnim();
+  write = { n, mode: mode || "trace", samples: st.paths.map(samplePath), current: 0, user: [], scores: [], mistakes: 0, drawing: null, peek: false, locked: false, done: false };
+  $("write-kanji-char").textContent = e.k;
+  $("write-kanji-meta").textContent = "· " + st.paths.length + (st.paths.length === 1 ? " stroke" : " strokes");
+  $("write-sub").textContent = "N5 kanji — write it your way";
+  $("write-done").classList.add("hidden");
+  document.querySelectorAll("#write-modes .mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === write.mode));
+  showView("write");
+  renderWriteGuide();
+  setWriteStatus(defaultWriteStatus());
+  if (write.mode === "watch") animateWrite();
+}
+function clearWrite(){
+  if (!write) return;
+  write.user = []; write.scores = []; write.current = 0; write.mistakes = 0; write.done = false; write.locked = false; write.drawing = null;
+  $("write-done").classList.add("hidden");
+  renderWriteGuide();
+  setWriteStatus(defaultWriteStatus());
+}
+function finishWrite(){
+  write.done = true;
+  const avg = write.scores.length ? Math.round(write.scores.reduce((a, b) => a + b, 0) / write.scores.length) : 0;
+  $("write-done-score").textContent = "Finished — score " + avg + "%";
+  $("write-done-detail").textContent =
+    (write.mistakes === 0 ? "Perfect — no mistakes! " : write.mistakes + (write.mistakes === 1 ? " mistake. " : " mistakes. ")) +
+    (avg >= 85 ? "Beautiful writing." : avg >= 65 ? "Good effort." : "Keep practicing — Trace mode is your friend.");
+  $("write-done").classList.remove("hidden");
+  renderWriteGuide();
+  setWriteStatus("Kanji complete!", "good");
+}
+function nextWrite(){
+  if (!DATA.length) return;
+  let n = write ? write.n : 0, guard = 0;
+  do { n = DATA[Math.floor(Math.random() * DATA.length)].n; guard++; } while (guard < 20 && write && n === write.n);
+  openWrite(n, write && write.mode === "watch" ? "trace" : (write ? write.mode : "trace"));
+}
+function finishStroke(pts){
+  const idx = write.current;
+  const res = scoreStroke(pts, write.samples[idx]);
+  const cp = $("w-current");
+  if (res.ok){
+    write.user.push({ d: smoothPath(pts), pts });
+    write.scores.push(res.score);
+    write.current++;
+    if (write.current >= write.samples.length){ renderWriteGuide(); finishWrite(); }
+    else { renderWriteGuide(); setWriteStatus("Good — stroke " + (write.current + 1) + " of " + write.samples.length + ".", "good"); }
+  } else {
+    write.mistakes++;
+    cp.setAttribute("stroke", "#c73e2c");
+    write.locked = true;
+    let msg = "Try that stroke again.";
+    if (res.reason === "short") msg = "Too short — draw the full stroke.";
+    else if (res.reason === "start") msg = "Start at the red dot, then follow the guide.";
+    else if (res.reason === "shape") msg = "Shape is a bit off — stay close to the guide.";
+    else if (res.reason === "end") msg = "Finish the stroke right at its end.";
+    setWriteStatus(msg, "bad");
+    setTimeout(() => { if (!write) return; write.locked = false; cp.setAttribute("d", ""); cp.setAttribute("stroke", "#1f2a44"); renderWriteGuide(); }, 550);
+  }
+}
+function buildPicker(){
+  const p = $("write-picker");
+  if (!p) return;
+  p.innerHTML = DATA.map(e => `<button class="wpick" data-n="${e.n}" title="${esc(e.k)} — ${STROKES[e.n] ? STROKES[e.n].paths.length : 0} strokes">${esc(e.k)}</button>`).join("");
+  p.querySelectorAll(".wpick").forEach(b => b.addEventListener("click", () => openWrite(+b.dataset.n, "trace")));
+}
+/* drawing input: mouse + touch + stylus via Pointer Events */
+const wsvg = $("write-svg");
+function evtPt(ev){
+  const r = wsvg.getBoundingClientRect();
+  if (!r || !r.width || !r.height) return null;
+  return { x: (ev.clientX - r.left) / r.width * 109, y: (ev.clientY - r.top) / r.height * 109 };
+}
+wsvg.addEventListener("pointerdown", ev => {
+  if (!write || write.locked || write.done) return;
+  if (write.mode === "watch"){ setWriteStatus("Watch first — switch to Trace to write."); return; }
+  if (write.current >= write.samples.length) return;
+  const p = evtPt(ev); if (!p) return;
+  ev.preventDefault();
+  try { wsvg.setPointerCapture(ev.pointerId); } catch(e){}
+  write.drawing = { pts: [p] };
+  const cp = $("w-current"); cp.setAttribute("stroke", "#1f2a44"); cp.setAttribute("d", smoothPath([p]));
+});
+wsvg.addEventListener("pointermove", ev => {
+  if (!write || !write.drawing) return;
+  const p = evtPt(ev); if (!p) return;
+  const pts = write.drawing.pts, last = pts[pts.length - 1];
+  if (Math.hypot(p.x - last.x, p.y - last.y) > 1.4){
+    pts.push(p);
+    $("w-current").setAttribute("d", smoothPath(pts));
+  }
+});
+function endDrawing(){
+  if (!write || !write.drawing) return;
+  const pts = write.drawing.pts;
+  write.drawing = null;
+  if (pts.length >= 2) finishStroke(pts);
+  else $("w-current").setAttribute("d", "");
+}
+wsvg.addEventListener("pointerup", endDrawing);
+wsvg.addEventListener("pointercancel", endDrawing);
+
+/* ---- events ---- */
+$("flip").addEventListener("click", flipCard);
+$("flip").addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); flipCard(); } });
+$("btn-correct").addEventListener("click", markCorrect);
+$("btn-later").addEventListener("click", markLater);
+$("btn-stroke").addEventListener("click", openStrokeModal);
+$("modal-close").addEventListener("click", closeStrokeModal);
+$("modal-animate").addEventListener("click", animateStrokes);
+$("modal-practice").addEventListener("click", () => {
+  if (!session || !session.queue.length) return;
+  const n = session.queue[0];
+  closeStrokeModal();
+  openWrite(n, "trace");
+});
+$("btn-write-home").addEventListener("click", renderHome);
+$("btn-write-random").addEventListener("click", () => openWrite(DATA[Math.floor(Math.random() * DATA.length)].n, "trace"));
+document.querySelectorAll("#write-modes .mode-btn").forEach(b => b.addEventListener("click", () => setWriteMode(b.dataset.mode)));
+$("w-animate").addEventListener("click", () => { if (!write) return; if (write.mode !== "watch") setWriteMode("watch"); else animateWrite(); });
+$("w-undo").addEventListener("click", () => {
+  if (!write || write.drawing || !write.user.length) return;
+  write.user.pop(); write.scores.pop(); write.current = Math.max(0, write.current - 1);
+  write.done = false; $("write-done").classList.add("hidden");
+  renderWriteGuide(); setWriteStatus(defaultWriteStatus());
+});
+$("w-clear").addEventListener("click", clearWrite);
+$("w-next").addEventListener("click", nextWrite);
+$("w-next2").addEventListener("click", nextWrite);
+$("w-again").addEventListener("click", clearWrite);
+$("w-opt-grid").addEventListener("change", () => { if (write) renderWriteGuide(); });
+$("w-opt-nums").addEventListener("change", () => { if (write) renderWriteGuide(); });
+const peekBtn = $("w-peek");
+peekBtn.addEventListener("pointerdown", ev => { ev.preventDefault(); if (!write) return; write.peek = true; peekBtn.classList.add("peek-on"); renderWriteGuide(); });
+["pointerup","pointerleave","pointercancel"].forEach(t2 => peekBtn.addEventListener(t2, () => { if (!write) return; write.peek = false; peekBtn.classList.remove("peek-on"); renderWriteGuide(); }));
+$("stroke-modal").addEventListener("click", ev => { if (ev.target === $("stroke-modal")) closeStrokeModal(); });
+$("btn-quit").addEventListener("click", () => { saveSession(); session = null; renderHome(); });
+$("btn-start").addEventListener("click", () => { const ids = shuffle(DATA.map(e=>e.n)); startSession(ids); });
+$("btn-resume").addEventListener("click", () => { const s = loadSession(); if (s) startSession(s.queue, s); });
+$("btn-review-weak").addEventListener("click", () => { if (progress.weak.length) startSession(shuffle(progress.weak)); });
+$("btn-again-weak").addEventListener("click", () => { if (progress.weak.length) startSession(shuffle(progress.weak)); });
+$("btn-again-all").addEventListener("click", () => { const ids = shuffle(DATA.map(e=>e.n)); startSession(ids); });
+$("btn-done-home").addEventListener("click", renderHome);
+$("opt-examples").addEventListener("change", ev => { progress.showExamples = ev.target.checked; saveProgress(); });
+$("btn-reset").addEventListener("click", () => {
+  if (confirm("Reset all progress (mastered + weak piles)?")) {
+    progress = { mastered: [], weak: [], showExamples: progress.showExamples };
+    saveProgress(); localStorage.removeItem(LS_SESSION); renderHome();
+  }
+});
+document.addEventListener("keydown", ev => {
+  if (!$("stroke-modal").classList.contains("hidden")) {
+    if (ev.key === "Escape") closeStrokeModal();
+    return;
+  }
+  if (!$("view-write").classList.contains("hidden")){
+    if (ev.key === "Escape") renderHome();
+    return;
+  }
+  if ($("view-study").classList.contains("hidden")) return;
+  if (ev.key === " " || ev.key === "Spacebar") { ev.preventDefault(); flipCard(); }
+  else if (ev.key === "1") markCorrect();
+  else if (ev.key === "2") markLater();
+  else if (ev.key === "s" || ev.key === "S") openStrokeModal();
+});
+
+buildPicker();
+renderHome();
+</script>
+</body>
+</html>
