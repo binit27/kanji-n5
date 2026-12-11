@@ -20,7 +20,12 @@ device keeps its own stats** (PC and phone do not sync).
 
 Double-click `index.html`. Works offline, from a USB stick, anywhere.
 
-## Publish on GitHub Pages (free — current host)
+## Live site
+
+**https://binit27.github.io/kanji-n5/** — published from this folder via GitHub
+Pages (`main` / root). Phone: open the URL → *Add to Home Screen*.
+
+## How it is published (GitHub Pages, free)
 
 1. Create a **public** repository named `kanji-n5` on github.com (Pages in
    private repos needs a paid plan).
@@ -36,8 +41,10 @@ Using it on a phone: open that URL, then *Add to Home Screen*.
 ## Updating the live site
 
 1. Edit `index.html` and bump the `v3.1` badge in the footer.
-2. Repository → **Add file → Upload files** → upload the new `index.html` →
-   **Commit changes**. Pages redeploys in about a minute.
+2. In this folder run `git add -A; git commit -m "update"; git push`.
+   (Or, without git: repository → **Add file → Upload files** → upload the new
+   `index.html` → **Commit changes**.)
+3. Pages redeploys in about a minute.
 3. GitHub's CDN may serve the previous copy for up to ~10 minutes; hard-refresh
    (`Ctrl+F5`) to confirm the new badge. GitHub Pages does not support custom
    cache headers, so `_headers` does nothing here.
